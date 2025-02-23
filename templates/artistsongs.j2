@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css')}}">
+        <title>ArtistSongs</title>
+    </head>
+    <body>
+        <h1>Artist Songs</h1>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/users.j2">Users</a>
+            <a href="/playlists.j2">Playlists</a>
+            <a href="/playlistsongs.j2">PlaylistSongs</a>
+            <a href="/songs.j2">Songs</a>
+            <a href="/artistsongs.j2">ArtistSongs</a>
+            <a href="/artists.j2">Artists</a>
+        </div>
+        <div class="data">
+            <table>
+                <tr>
+                    <th>artistName</th>
+                    <th>songTitle</th>
+                    <th></th>
+                    <th><a href="#insert" onClick>Add</a></th>
+                </tr>
+                <tr>
+                    <td>Breaking Benjamin</td>
+                    <td>I Will Not Bow</td>
+                    <td><a href="#update" onClick>Edit</a></td>
+                    <td><a href="#delete" onClick>Delete</a></td>
+                </tr>
+                <tr>
+                    <td>Mago de Oz</td>
+                    <td>Satania</td>
+                    <td><a href="#update" onClick>Edit</a></td>
+                    <td><a href="#delete" onClick>Delete</a></td>
+                </tr>
+                <tr>
+                    <td>Johnny Cash</td>
+                    <td>Ain't No Grave</td>
+                    <td><a href="#update" onClick>Edit</a></td>
+                    <td><a href="#delete" onClick>Delete</a></td>
+                </tr>
+                <tr>
+                    <td>Mumford & Sons</td>
+                    <td>Hopeless Wanderer</td>
+                    <td><a href="#update" onClick>Edit</a></td>
+                    <td><a href="#delete" onClick>Delete</a></td>
+                </tr>
+            </table>
+        </div>
+        <!-- Adding Artist Songs -->
+        <div id="insert" class="formContainer">
+            <form id="AddArtistSong" method="POST">
+                <fieldset>
+                    <legend><strong>Add Artist Song</strong></legend>
+                    <p>
+                        <label for>Artist Name (Required)</label>
+                        <select name="playlistTitle" required>
+                            <option value="0">&nbsp;</option>
+                            <option value="1">Breaking Benjamin</option>
+                            <option value="2">Mago de Oz</option>
+                            <option value="3">Johnny Cash</option>
+                            <option value="4">Mumford & Sons</option>
+                        </select>
+                        <label for>Song Title (Required)</label>
+                        <select name="songTitle" required>
+                            <option value="0">&nbsp;</option>
+                            <option value="1">I Will Not Bow</option>
+                            <option value="2">Ain't No Grave</option>
+                            <option value="3">Satania</option>
+                            <option value="4">Hopeless Wanderer</option>
+                        </select>
+                    </p>
+                    <label for="submit">
+                        <button type="submit" name="AddArtistSong">Add Artist Song</button>
+                        <button type="submit" name="CancelAddArtistSong">Cancel</button>
+                    </label>
+                </fieldset>
+        </div>
+        <!-- Update Artist Songs-->
+         <div id="update" class="formContainer">
+            <form method="POST" id="AddArtistSong">
+                <fieldset>
+                    <legend><strong>Edit Artist Song</strong></legend>
+                    <p>
+                        <label for>Old Artist Name</label>
+                        <select name="artistName">
+                            <option value="0">&nbsp;</option>
+                            <option value="1">Breaking Benjamin</option>
+                            <option value="2">Mago de Oz</option>
+                            <option value="3">Johnny Cash</option>
+                            <option value="4">Mumford & Sons</option>
+                        </select>
+                        <label for>Old Song Name</label>
+                        <select name="songTitle">
+                            <option value="0">&nbsp;</option>
+                            <option value="1">I Will Not Bow</option>
+                            <option value="2">Ain't No Grave</option>
+                            <option value="3">Satania</option>
+                            <option value="4">Hopeless Wanderer</option>                        
+                        </select>
+                    </p>
+                    <p>
+                        <label for>New Artist Name</label>
+                        <select name="artistName">
+                            <option value="0">&nbsp;</option>
+                            <option value="1">Breaking Benjamin</option>
+                            <option value="2">Mago de Oz</option>
+                            <option value="3">Johnny Cash</option>
+                            <option value="4">Mumford & Sons</option>
+                        </select>
+                        <label for>New Song Name</label>
+                        <select name="songTitle">
+                            <option value="0">&nbsp;</option>
+                            <option value="1">I Will Not Bow</option>
+                            <option value="2">Ain't No Grave</option>
+                            <option value="3">Satania</option>
+                            <option value="4">Hopeless Wanderer</option>                        
+                        </select>
+                    </p>
+                    <label for="submit">
+                        <button type="submit" name="UpdateArtistSong">Update Artist Song</button>
+                    </label>
+                </fieldset>
+            </form>
+         </div>
+        <!-- Delete Artist Songs-->
+         <div id="delete" class="formContainer">
+            <h2>Warning! This is an irreversible action.</h2>
+            <form method="POST" id="AddArtistSong">
+                <fieldset>
+                    <legend><strong>Delete Artist Song</strong></legend>
+                    <p>
+                        <label for>Artist Name</label>
+                        <select name="artistName" required>
+                            <option value="0">&nbsp;</option>
+                            <option value="1">Breaking Benjamin</option>
+                            <option value="2">Mago de Oz</option>
+                            <option value="3">Johnny Cash</option>
+                            <option value="4">Mumford & Sons</option>
+                        </select>
+                        <label for>Song Title</label>
+                        <select name="songTitle">
+                            <option value="0">&nbsp;</option>
+                            <option value="1">I Will Not Bow</option>
+                            <option value="2">Ain't No Grave</option>
+                            <option value="3">Satania</option>
+                            <option value="4">Hopeless Wanderer</option>                        
+                        </select>
+                    </p>
+                    <label for="submit">
+                        <button type="submit" name="DeleteArtistSong">Delete</button>
+                    </label> 
+                </fieldset>
+            </form>
+         </div>
+    </body>
+</html>

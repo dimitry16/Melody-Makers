@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css')}}">
+        <title>Artists</title>
+    </head>
+    <body>
+        <h1>Artists</h1>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/users.j2">Users</a>
+            <a href="/playlists.j2">Playlists</a>
+            <a href="/playlistsongs.j2">PlaylistSongs</a>
+            <a href="/songs.j2">Songs</a>
+            <a href="/artistsongs.j2">ArtistSongs</a>
+            <a href="/artists.j2">Artists</a>
+        </div>
+        <div class="data">
+            <table>
+                <tr>
+                    <th>artistId</th>
+                    <th>artistName</th>
+                    <th>artistBio</th>
+                    <th></th>
+                    <th><a href="#insert" onClick>Add</a></th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>Breaking Benjamin</td>
+                    <td>American rock band</td>
+                    <td><a href="#update" onClick>Edit</a></td>
+                    <td><a href="#delete" onClick>Delete</a></td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Mago de Oz</td>
+                    <td>Spanish folk metal band</td>
+                    <td><a href="#update" onClick>Edit</a></td>
+                    <td><a href="#delete" onClick>Delete</a></td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>Johnny Cash</td>
+                    <td>American country singer</td>
+                    <td><a href="#update" onClick>Edit</a></td>
+                    <td><a href="#delete" onClick>Delete</a></td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>Mumford & Sons</td>
+                    <td>British folk rock band</td>
+                    <td><a href="#update" onClick>Edit</a></td>
+                    <td><a href="#delete" onClick>Delete</a></td>
+                </tr>
+            </table>
+        </div>
+        <!-- Adding Artist -->
+        <div id="insert" class="formContainer">
+            <form id="AddArtist" method="POST">
+                <fieldset>
+                    <legend><strong>Add Artist</strong></legend>
+                    <p>
+                        <label for="artistName">Artist Name (Required)</label>
+                        <input type="text" placeholder="Beyonce" required>
+                        <label for="bio">Artist Biography</label>
+                        <input type="text">
+                    </p>
+                    <label for="submit">
+                        <button type="submit" name="AddArtist">Create Artist</button>
+                        <button type="submit" name="CancelAddArtist">Cancel</button>
+                    </label>
+                </fieldset>
+            </form>
+        </div>
+        <!-- Update Artist-->
+         <div id="update" class="formContainer">
+            <form id="UpdateArtist" method="POST">
+                <fieldset>
+                    <legend><strong>Update Artist</strong></legend>
+                    <p>
+                        <label for="artistId">Artist Id (Required)</label>
+                        <input type="text" placeholder="1,2,3,..." required>
+                        <label for="artistName">Artist Name (Required)</label>
+                        <input type="text" placeholder="Jay-Z" required>
+                        <label for="bio">Artist Biography</label>
+                        <input type="text">
+                    </p>
+                    <label for="submit">
+                        <button type="submit" name="UpdateArtist">Update Artist Info</button>
+                    </label>
+                </fieldset>
+            </form>
+         </div>
+        <!-- Delete Artist-->
+         <div id="delete" class="formContainer">
+            <h2>Warning! This is an irreversible action.</h2>
+            <form id="DeleteArtist" method="POST">
+                <fieldset>
+                    <legend><strong>Delete Artist Info</strong></legend>
+                    <p>
+                        <label for="playlistId">Artist Id (Required)</label>
+                        <input type="text" placeholder="1, 2, 3, ..." required>
+                    </p>
+                    <label for="submit">
+                        <button type="submit" name="DeleteArtistInfo">Delete Artist</button>
+                    </label>
+                </fieldset>
+            </form>
+         </div>
+    </body>
+</html>

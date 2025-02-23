@@ -1,0 +1,70 @@
+html {
+    scroll-behavior: smooth;
+}
+
+table, th, td {
+    margin:auto;
+    text-align: center;
+    border: 1px solid black;
+    border-collapse: collapse;
+    padding: 10px;
+}
+
+.data {
+    padding: 20px;
+}
+
+.nav-links{
+    text-align: center;
+}
+
+h1, h2 {
+    text-align: center;
+}
+
+.formContainer {
+    padding: 20px;
+}
+.DeleteIntruc, .DeleteWarning {
+    color: red;
+}
+
+#insert {
+    padding: 20px;
+}
+
+#update {
+    padding: 20px;
+}
+
+#delete {
+    padding: 20px;
+}
+
+label {
+    padding: 5px;
+}
+
+.info {
+    padding: 20px;
+}
+
+.btn {
+        display: inline-block;
+        margin: 0.3rem;
+        padding: 0.145rem .6rem;
+        text-align: center;
+        text-decoration: none;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: small;
+        color: black;
+        background-color: #eeeded;
+        border: 1px solid black;
+        border-radius: 0.15rem;
+        cursor: default;
+    }
+
+.btn:hover {
+        background-color: #e0e0e0;
+        border: 1px solid black;
+    }

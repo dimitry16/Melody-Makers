@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+
+        <title>Users</title>
+
+    </head>
+    <body>
+        <h1>Melody Makers Users</h1>
+        <div class="nav-links" >
+            <a href="/">Home</a>
+            <a href="/users.j2">Users</a>
+            <a href="/playlists.j2">Playlists</a>
+            <a href="/playlistsongs.j2">PlaylistSongs</a>
+            <a href="/songs.j2">Songs</a>
+            <a href="/artistsongs.j2">ArtistSongs</a>
+            <a href="/artists.j2">Artists</a>
+        </div>
+        <div class="data"  onload="displayTable()">
+            <table id="dataTable">
+                <tr>
+                    {% for key in data[0].keys() %}
+                    <th>{{ key }}</th>
+
+                    {% endfor %}
+                </tr>
+					<!-- Now, iterate through every item in data -->{% for item in data %}
+					    <tr>
+						    <!-- Then iterate through every key in the current item dictionary -->
+                            {% for key in item.keys() %}
+
+						    <!-- Create a <td> element with the value of that key in it -->
+						    <td> {{item[key]}} </td> 
+                            {% endfor %}
+
+                            <!-- Create our edit/delete buttons -->
+						    <td><a href="{{ url_for('users', userIdUpdate=item.userId) }} #update" >Edit</a></td>
+						    <td><a href="{{ url_for('users', userId=item.userId) }} #delete">Delete</a></td>
+
+					    </tr> 
+                        {% endfor %} 
+
+            </table>
+        </div>
+        <!-- Adding Users -->
+        <div id="insert" class="formContainer">
+            <form id="AddUser" action="/users.j2" method="POST">
+                <fieldset>
+                    <legend><strong>Add a new User</strong></legend>
+                    <p>
+                        <label for="username">username (Required)</label>
+                        <input type="text" class="form-control" id="username" name="username" placeholder="JayZ" required>
+
+                        <label for="firstName">First Name</label>
+                        <input type="text" class="form-control" id="firstName" name="firstName">
+
+                        <label for="lastName">Last Name</label>
+                        <input type="text" class="form-control" id="lastName" name="lastName" >
+
+                        <label for="userBio">Short Biography</label>
+                        <input type="text" class="form-control" id="userBio" name="userBio" >
+                    </p>
+                        <input type="submit" value="Save new User" name="NewUser" class="btn">
+                        <a href="/users.j2" class="btn">Cancel</a>
+
+                </fieldset>
+            </form>
+        </div>
+
+        <!-- Update Users-->
+         <div id="update" class="formContainer">
+            <!-- Checks if the value userId exist and assignes it to userId-->
+
+            {% if request.args.get('userIdUpdate') %}
+               {% set userIdUpdate = request.args.get('userIdUpdate') %}
+
+
+            <form id="UpdateUserInfo" action="UpdateUserInfo/{{userIdUpdate}}" method="POST">
+                <fieldset>
+                    <legend><strong>Update User Info</strong></legend>
+                    <p>
+                        <label for="userId">User ID (Required)</label>
+                        <input type="text" name="userId" value="{{userIdUpdate}}" required>
+
+                        <label for="username">Username</label>
+                        <input type="text" name="username" placeholder="">
+
+                        <label for="firstName">First Name</label>
+                        <input type="text" name="firstName" placeholder="">
+
+                        <label for="lastName">Last Name</label>
+                        <input type="text" name="lastName" placeholder="">
+
+                        <label for="bio">Short Biography</label>
+                        <input type="text" name="userBio" placeholder="">
+                    </p>
+                    <label for="submit">
+                        <button type="submit" name="UpdateUserInfo" class="btn">Update User</button>
+                     
+                        <a href="/users.j2" class="btn">Cancel</a>
+                    </label>
+  
+                </fieldset>
+            </form>
+                {% endif %}
+         </div>
+        <!-- Delete Users-->
+         <div id="delete" class="formContainer">
+            <!-- Checks if the value userId exist and assignes it to userId-->
+            {% if request.args.get('userId') %}
+               {% set userId = request.args.get('userId') %}
+
+            <h2 class="DeleteWarning">Warning! This is an irreversible action.</h2>
+
+             <!-- Populates field with userId and deletes it-->           
+            <form id="DeleteUser" action="DeleteUserInfo/{{userId}}" method="POST">
+                <fieldset>
+                    <legend><strong>Delete User Info</strong></legend>
+                    <p class="DeleteIntruc">
+                        Type displayed value to confirm.
+                    </p>
+                    <p>
+                        <label for="userId">User ID (Required)</label>
+                        <input type="text" placeholder="{{userId}}" required>
+                    </p>        
+                    <p>
+                        <button type="submit" name="DeleteNewUser" class="btn">Delete</button> 
+                        <a href="/users.j2" class="btn">Cancel</a>
+                    </p>      
+                        
+
+                </fieldset>
+            </form>
+            {% endif %}
+         </div>
+    </body>
+</html>

@@ -120,11 +120,16 @@
                 <fieldset>
                     <legend><strong>Delete User Info</strong></legend>
                     <p class="DeleteIntruc">
-                        Type displayed value to confirm.
+                        Check the box to confirm.
                     </p>
                     <p>
-                        <label for="userId">User ID (Required)</label>
-                        <input type="text" placeholder="{{userId}}" required>
+                        <input type="checkbox" name="ConfirmDelete" required>
+                        <label for="ConfirmDelete">Yes, delete from database</label>
+                    </p><br>
+
+                    <p>
+                        <label for="userId">User ID</label>
+                        <input type="text" name="userId" value="{{userId}}" disabled>
                     </p>        
                     <p>
                         <button type="submit" name="DeleteNewUser" class="btn">Delete</button> 

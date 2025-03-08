@@ -74,7 +74,7 @@
          <div id="update" class="formContainer">
             <!-- Checks if the value userId exist and assignes it to userId-->
             {% if request.args.get('userIdUpdate') %}
-               {% set userIdUpdate = request.args.get('userIdUpdate') %}
+               {% set userIdUpdate = request.args.get('userIdUpdate')|int %}
 
 
             <form id="UpdateUserInfo" action="UpdateUserInfo/{{userIdUpdate}}" method="POST">
@@ -83,18 +83,21 @@
                     <p>
                         <label for="userId">User ID (Required)</label>
                         <input type="text" name="userId" value="{{userIdUpdate}}" disabled required>
-
+                        {% for users in data %}
+                            {% if userIdUpdate == users.userId %}
                         <label for="username">Username</label>
-                        <input type="text" name="username" placeholder="">
+                        <input type="text" class="form-control" id="username" name="username" value="{{users.username}}">
 
                         <label for="firstName">First Name</label>
-                        <input type="text" name="firstName" placeholder="">
+                        <input type="text" class="form-control" id="firstName" name="firstName" value="{{users.firstName}}">
 
                         <label for="lastName">Last Name</label>
-                        <input type="text" name="lastName" placeholder="">
+                        <input type="text" class="form-control" id="lastName" name="lastName" value="{{users.lastName}}">
 
                         <label for="bio">Short Biography</label>
-                        <input type="text" name="userBio" placeholder="">
+                        <input type="text" class="form-control" id="userBio" name="userBio" value="{{users.userBio}}">
+                            {% endif %}
+                        {% endfor %}
                     </p>
                     <label for="submit">
                         <button type="submit" name="UpdateUserInfo" class="btn">Update User</button>

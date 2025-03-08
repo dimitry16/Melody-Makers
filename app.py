@@ -71,14 +71,6 @@ def DeleteUserInfo(userId):
 # route for updating user
 @app.route("/UpdateUserInfo/<int:userId>", methods=["POST", "GET"])
 def UpdateUserInfo(userId):
-    # if request.method == "GET":
-    #     # Query to select a user from Users table by userId
-    #     query = "SELECT * FROM Users WHERE userId = '%s'"
-    #     cur = mysql.connection.cursor()
-    #     cur.execute(query, (userId,))
-    #     dataUpdate = cur.fetchall()
-    #     print(dataUpdate)
-    #     return render_template("/users.j2", data=dataUpdate)
 
     if request.method == "POST":
         # Assigns the input data from the user form

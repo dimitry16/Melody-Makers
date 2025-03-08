@@ -89,7 +89,6 @@
                         <label for="playlistSongsIdDropdown">playlist Songs Id</label>
                         <input type="text" name="playlistSongsIdUpdate" value="{{playlistSongsIdUpdate}}" disabled>
 
-
                         <label for="playlistTitleDropdown">Playlist Title (Required)</label>
                         <select name="playlistId" required>
                             <option value="0" disabled selected>Select Playlist</option>
@@ -106,14 +105,7 @@
                             {% endfor %}
                         </select>
                     </p>
-                    <p>
-                    <label for="testingDropdown">Testing</label>
-                    <select name="songId">
-                    {% for item in PlaylistSongUpdateData %}
-                                <option value="{{item.playlistTitle}}">{{item.playlistTitle}}</option>
-                            {% endfor %}
-                            </select>
-                    </p>
+
                     <label for="submit">
                         <button type="submit" name="UpdatePlaylistSong">Update Playlist Song</button>
                         <a href="/playlistsongs.j2" class="btn">Cancel</a>

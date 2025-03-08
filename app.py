@@ -12,11 +12,11 @@ import os
 
 app = Flask(__name__)
 
-app.config['MYSQL_HOST'] = ''
-app.config['MYSQL_USER'] = ''
-app.config['MYSQL_PASSWORD'] = ''
-app.config['MYSQL_DB'] = ''
-app.config['MYSQL_CURSORCLASS'] = ""
+app.config['MYSQL_HOST'] = '127.0.0.1'
+app.config['MYSQL_USER'] = 'root'
+app.config['MYSQL_PASSWORD'] = 'Taco@AKTuesday#1'
+app.config['MYSQL_DB'] = 'Melody_Makers'
+app.config['MYSQL_CURSORCLASS'] = "DictCursor"
 
 
 mysql = MySQL(app)
@@ -33,13 +33,13 @@ def users():
     if request.method == "POST":
         # Executes if the Save new User button is pressed
         if request.form.get("NewUser"):
-            # Assignes the input data from the user form
+            # Assigns the input data from the user form
             username = request.form["username"]
             firstName = request.form["firstName"]
             lastName = request.form["lastName"]
             userBio = request.form["userBio"]
 
-            # Insert data from form to the database
+            # Insert data from form into the database
             query = "INSERT INTO Users (username, firstName, lastName, userBio) VALUES (%s, %s,%s,%s)"          
             cur = mysql.connection.cursor()
             cur.execute(query, (username, firstName, lastName, userBio))
@@ -57,7 +57,7 @@ def users():
         # Renders user table
         return render_template("users.j2", data=data)
 
-
+# route for deleting user
 @app.route("/DeleteUserInfo/<int:userId>", methods=["POST"])
 def DeleteUserInfo(userId):
     # Query to delete user by userId
@@ -68,7 +68,7 @@ def DeleteUserInfo(userId):
 
     return redirect("/users.j2")
 
-
+# route for updating user
 @app.route("/UpdateUserInfo/<int:userId>", methods=["POST", "GET"])
 def UpdateUserInfo(userId):
     if request.method == "GET":
@@ -81,7 +81,7 @@ def UpdateUserInfo(userId):
         return render_template("/users.j2", data=dataUpdate)
 
     if request.method == "POST":
-        # Assignes the input data from the user form
+        # Assigns the input data from the user form
         username = request.form["username"]
         firstName = request.form["firstName"]
         lastName = request.form["lastName"]
@@ -100,11 +100,81 @@ def playlists():
     # Renders user table
     return render_template("playlists.j2")
 
+# route for playlistsongs page
 @app.route("/playlistsongs.j2", methods=["POST", "GET"])
 def playlistsongs():
+    if request.method == "POST":
+        # Executes if the Save new PlaylistSongs button is pressed
+        if request.form.get("AddPlaylistSong"):
+            # Assigns the input data from the playlistsongs form
+            playlistId = request.form["playlistId"]
+            songId = request.form["songId"]
 
-    # Renders playlistsongs table page
-    return render_template("playlistsongs.j2")
+            # Insert data from form into the database
+            query = "INSERT INTO PlaylistSongs (playlistId, songId) VALUES (%s, %s);"
+            cur = mysql.connection.cursor()
+            cur.execute(query, (playlistId, songId))
+            mysql.connection.commit()
+
+            return redirect("/playlistsongs.j2")
+
+    if request.method == "GET":
+        # Query to join Playlists and Songs tables to display in playlistSongs table
+        query = "SELECT playlistSongsId, Playlists.playlistTitle, Songs.title as songTitle FROM PlaylistSongs INNER JOIN Playlists on PlaylistSongs.playlistId = Playlists.playlistId INNER JOIN Songs on PlaylistSongs.songId = Songs.songId;"
+        cur = mysql.connection.cursor()
+        cur.execute(query)
+        data = cur.fetchall()
+
+        # Query to selects playlistId, playlistTitle from Playlists table
+        playlistTitleQuery = "SELECT playlistId, playlistTitle FROM Playlists;"
+        cur = mysql.connection.cursor()
+        cur.execute(playlistTitleQuery)
+        playlistTitleData = cur.fetchall()
+
+        # Query to selects songId, title from Songs table
+        playlistTitleQuery = "SELECT songId, title FROM Songs;"
+        cur = mysql.connection.cursor()
+        cur.execute(playlistTitleQuery)
+        songsData = cur.fetchall()
+
+        # Renders playlistsongs table page
+        return render_template("playlistsongs.j2", data=data, playlistTitleData=playlistTitleData, songsData=songsData)
+
+# route for deleting user
+@app.route("/DeletePlaylistSongs/<int:playlistSongsId>", methods=["POST"])
+def DeletePlaylistSongs(playlistSongsId):
+    # Query to delete user by userId
+    query = "DELETE FROM PlaylistSongs WHERE playlistSongsId = '%s';"
+    cur = mysql.connection.cursor()
+    cur.execute(query, (playlistSongsId,))
+    mysql.connection.commit()
+
+    return redirect("/playlistsongs.j2")
+
+# route for updating user
+@app.route("/UpdatePlaylistSong/<int:playlistSongsId>", methods=["POST", "GET"])
+def UpdatePlaylistSong(playlistSongsId):
+    if request.method == "GET":
+        # Query to select a PlaylistSongs from PlaylistSongs table by playlistSongsId
+        query = "SELECT * FROM PlaylistSongs WHERE playlistSongsId = '%s'"
+        cur = mysql.connection.cursor()
+        cur.execute(query, (playlistSongsId,))
+        PlaylistSongUpdateData = cur.fetchall()
+
+        return render_template("/playlistsongs.j2", PlaylistSongUpdateData=PlaylistSongUpdateData)
+
+    if request.method == "POST":
+        # Assigns the input data from the PlaylistSongs form
+        playlistId = request.form["playlistId"]
+        songId = request.form["songId"]
+
+        # Query to update a PlaylistSongs's information by playlistSongsId
+        query = "UPDATE PlaylistSongs SET playlistId = %s, songId = %s WHERE playlistSongsId = '%s';"
+        cur = mysql.connection.cursor()
+        cur.execute(query, (playlistId, songId, playlistSongsId))
+        mysql.connection.commit()
+
+        return redirect("/playlistsongs.j2")
 
 @app.route("/songs.j2", methods=["POST", "GET"])
 def songs():

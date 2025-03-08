@@ -19,7 +19,7 @@
             <a href="/artistsongs.j2">ArtistSongs</a>
             <a href="/artists.j2">Artists</a>
         </div>
-        <div class="data"  onload="displayTable()">
+        <div class="data">
             <table id="dataTable">
                 <tr>
                     {% for key in data[0].keys() %}
@@ -73,7 +73,6 @@
         <!-- Update Users-->
          <div id="update" class="formContainer">
             <!-- Checks if the value userId exist and assignes it to userId-->
-
             {% if request.args.get('userIdUpdate') %}
                {% set userIdUpdate = request.args.get('userIdUpdate') %}
 
@@ -83,7 +82,7 @@
                     <legend><strong>Update User Info</strong></legend>
                     <p>
                         <label for="userId">User ID (Required)</label>
-                        <input type="text" name="userId" value="{{userIdUpdate}}" required>
+                        <input type="text" name="userId" value="{{userIdUpdate}}" disabled required>
 
                         <label for="username">Username</label>
                         <input type="text" name="username" placeholder="">
@@ -99,7 +98,6 @@
                     </p>
                     <label for="submit">
                         <button type="submit" name="UpdateUserInfo" class="btn">Update User</button>
-                     
                         <a href="/users.j2" class="btn">Cancel</a>
                     </label>
   
@@ -125,8 +123,8 @@
                     <p>
                         <input type="checkbox" name="ConfirmDelete" required>
                         <label for="ConfirmDelete">Yes, delete from database</label>
-                    </p><br>
-
+                    </p>
+                    <br>
                     <p>
                         <label for="userId">User ID</label>
                         <input type="text" name="userId" value="{{userId}}" disabled>

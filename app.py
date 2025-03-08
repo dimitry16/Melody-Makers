@@ -71,14 +71,14 @@ def DeleteUserInfo(userId):
 # route for updating user
 @app.route("/UpdateUserInfo/<int:userId>", methods=["POST", "GET"])
 def UpdateUserInfo(userId):
-    if request.method == "GET":
-        # Query to select a user from Users table by userId
-        query = "SELECT * FROM Users WHERE userId = '%s'"
-        cur = mysql.connection.cursor()
-        cur.execute(query, (userId,))
-        dataUpdate = cur.fetchall()
-
-        return render_template("/users.j2", data=dataUpdate)
+    # if request.method == "GET":
+    #     # Query to select a user from Users table by userId
+    #     query = "SELECT * FROM Users WHERE userId = '%s'"
+    #     cur = mysql.connection.cursor()
+    #     cur.execute(query, (userId,))
+    #     dataUpdate = cur.fetchall()
+    #     print(dataUpdate)
+    #     return render_template("/users.j2", data=dataUpdate)
 
     if request.method == "POST":
         # Assigns the input data from the user form
@@ -94,6 +94,7 @@ def UpdateUserInfo(userId):
         mysql.connection.commit()
 
         return redirect("/users.j2")
+
 @app.route("/playlists.j2", methods=["POST", "GET"])
 def playlists():
 
@@ -151,18 +152,9 @@ def DeletePlaylistSongs(playlistSongsId):
 
     return redirect("/playlistsongs.j2")
 
-# route for updating user
+# route for updating PlaylistSong
 @app.route("/UpdatePlaylistSong/<int:playlistSongsId>", methods=["POST", "GET"])
 def UpdatePlaylistSong(playlistSongsId):
-    if request.method == "GET":
-        # Query to select a PlaylistSongs from PlaylistSongs table by playlistSongsId
-        query = "SELECT * FROM PlaylistSongs WHERE playlistSongsId = '%s'"
-        cur = mysql.connection.cursor()
-        cur.execute(query, (playlistSongsId,))
-        PlaylistSongUpdateData = cur.fetchall()
-
-        return render_template("/playlistsongs.j2", PlaylistSongUpdateData=PlaylistSongUpdateData)
-
     if request.method == "POST":
         # Assigns the input data from the PlaylistSongs form
         playlistId = request.form["playlistId"]
@@ -178,9 +170,60 @@ def UpdatePlaylistSong(playlistSongsId):
 
 @app.route("/songs.j2", methods=["POST", "GET"])
 def songs():
+    if request.method == "POST":
+        # Executes if the Save new User button is pressed
+        if request.form.get("NewSong"):
+            # Assigns the input data from the user form
+            title = request.form["title"]
+            duration = request.form["duration"]
+            releaseDate = request.form["releaseDate"]
 
-    # Renders songs table page
-    return render_template("songs.j2")
+            # Insert data from form into the database
+            query = "INSERT INTO Songs(title, duration, releaseDate) VALUES(%s, %s, %s)"
+            cur = mysql.connection.cursor()
+            cur.execute(query, (title, duration, releaseDate))
+            mysql.connection.commit()
+
+            return redirect("/songs.j2")
+
+    if request.method == "GET":
+        # Query to selects all the users from Users table
+        query = "SELECT songId, title, duration, releaseDate FROM Songs;"
+        cur = mysql.connection.cursor()
+        cur.execute(query)
+        data = cur.fetchall()
+
+        # Renders songs table page
+        return render_template("songs.j2", data=data)
+
+# route for updating Songs
+@app.route("/UpdateSongs/<int:songId>", methods=["POST", "GET"])
+def UpdateSongs(songId):
+    if request.method == "POST":
+        # Assigns the input data from the Songs form
+        title = request.form["title"]
+        duration = request.form["duration"]
+        releaseDate = request.form["releaseDate"]
+
+        # Query to update a Songs's information by songId
+        query = "UPDATE Songs SET title = %s, duration = %s, releaseDate = %s WHERE songId = %s"
+        cur = mysql.connection.cursor()
+        cur.execute(query, (title, duration, releaseDate, songId))
+        mysql.connection.commit()
+
+        return redirect("/songs.j2")
+
+# route for deleting a Song
+@app.route("/DeleteSongInfo/<int:songId>", methods=["POST"])
+def DeleteSongInfo(songId):
+    # Query to delete a Song by songId
+    query = "DELETE FROM Songs WHERE songId = '%s';"
+    cur = mysql.connection.cursor()
+    cur.execute(query, (songId,))
+    mysql.connection.commit()
+
+    return redirect("/songs.j2")
+
 
 @app.route("/artistsongs.j2", methods=["POST", "GET"])
 def artistsongs():

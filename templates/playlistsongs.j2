@@ -17,7 +17,7 @@
             <a href="/artistsongs.j2">ArtistSongs</a>
             <a href="/artists.j2">Artists</a>
         </div>
-        <div class="data"  onload="displayTable()">
+        <div class="data"  >
             <table id="dataTable">
                 <tr>
                     {% for key in data[0].keys() %}
@@ -68,6 +68,7 @@
                             {% endfor %}
                         </select>
                     </p>
+
                     <label for="submit">
                         <input type="submit" value="Save new PlaySong" name="AddPlaylistSong" class="btn">
                         <a href="/playlistsongs.j2" class="btn">Cancel</a>
@@ -104,6 +105,14 @@
                                 <option value="{{item.songId}}">{{item.title}}</option>
                             {% endfor %}
                         </select>
+                    </p>
+                    <p>
+                    <label for="testingDropdown">Testing</label>
+                    <select name="songId">
+                    {% for item in PlaylistSongUpdateData %}
+                                <option value="{{item.playlistTitle}}">{{item.playlistTitle}}</option>
+                            {% endfor %}
+                            </select>
                     </p>
                     <label for="submit">
                         <button type="submit" name="UpdatePlaylistSong">Update Playlist Song</button>

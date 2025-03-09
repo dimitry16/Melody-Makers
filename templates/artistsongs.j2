@@ -17,145 +17,138 @@
             <a href="/artistsongs.j2">ArtistSongs</a>
             <a href="/artists.j2">Artists</a>
         </div>
-        <div class="data">
-            <table>
+        <div class="data" onload="displayTable()">
+            <table id="dataTable">
                 <tr>
-                    <th>artistName</th>
-                    <th>songTitle</th>
-                    <th></th>
-                    <th><a href="#insert" onClick>Add</a></th>
+                    {% for key in data[0].keys() %}
+                        <th>{{ key }}</th>
+                    {% endfor %}
                 </tr>
+                <!-- iterate through every item in data -->
+                {% for item in data %}
                 <tr>
-                    <td>Breaking Benjamin</td>
-                    <td>I Will Not Bow</td>
-                    <td><a href="#update" onClick>Edit</a></td>
-                    <td><a href="#delete" onClick>Delete</a></td>
+                    <!-- iterate through every key in item dict -->
+                    {% for key in item.keys() %}
+
+                    <!-- create a <td> element with the value of that key -->
+                    <td> {{item[key]}} </td>
+                    {% endfor %}
+
+                    <! -- edit/delete buttons -->
+                    <td><a href="{{ url_for('artistsongs', artistIdUpdate=item.artistId, songIdUpdate=item.songId) }} #update">Edit</a></td>
+                    <td><a href="{{ url_for('artistsongs', artistId=item.artistId, songId=item.songId) }} #delete">Delete</a></td>
                 </tr>
-                <tr>
-                    <td>Mago de Oz</td>
-                    <td>Satania</td>
-                    <td><a href="#update" onClick>Edit</a></td>
-                    <td><a href="#delete" onClick>Delete</a></td>
-                </tr>
-                <tr>
-                    <td>Johnny Cash</td>
-                    <td>Ain't No Grave</td>
-                    <td><a href="#update" onClick>Edit</a></td>
-                    <td><a href="#delete" onClick>Delete</a></td>
-                </tr>
-                <tr>
-                    <td>Mumford & Sons</td>
-                    <td>Hopeless Wanderer</td>
-                    <td><a href="#update" onClick>Edit</a></td>
-                    <td><a href="#delete" onClick>Delete</a></td>
-                </tr>
+                {% endfor %}
             </table>
         </div>
         <!-- Adding Artist Songs -->
         <div id="insert" class="formContainer">
-            <form id="AddArtistSong" method="POST">
+            <form id="AddArtistSong" action="/artistsongs.j2" method="POST">
                 <fieldset>
                     <legend><strong>Add Artist Song</strong></legend>
                     <p>
-                        <label for>Artist Name (Required)</label>
-                        <select name="playlistTitle" required>
-                            <option value="0">&nbsp;</option>
-                            <option value="1">Breaking Benjamin</option>
-                            <option value="2">Mago de Oz</option>
-                            <option value="3">Johnny Cash</option>
-                            <option value="4">Mumford & Sons</option>
+                        <label for="artistNameDropdown">Artist Name (Required)</label>
+                        <select name="artistId" required>
+                            <option value="0" disabled selected>Select Artist</option>
+                            {% for item in artistNameData %}
+                                <option value="{{item.artistId}}">{{item.artistName}}</option>
+                            {% endfor %}
                         </select>
-                        <label for>Song Title (Required)</label>
-                        <select name="songTitle" required>
-                            <option value="0">&nbsp;</option>
-                            <option value="1">I Will Not Bow</option>
-                            <option value="2">Ain't No Grave</option>
-                            <option value="3">Satania</option>
-                            <option value="4">Hopeless Wanderer</option>
+
+                        <label for="songTitleDropdown">Song Title (Required)</label>
+                        <select name="songId" required>
+                            <option value="0" disabled selected>Select Song</option>
+                            {% for item in songTitleData %}
+                                <option value="{{item.songId}}">{{item.title}}</option>
+                            {% endfor %}
                         </select>
                     </p>
                     <label for="submit">
-                        <button type="submit" name="AddArtistSong">Add Artist Song</button>
-                        <button type="submit" name="CancelAddArtistSong">Cancel</button>
+                        <input type="submit" value="Save new ArtistSong" name="AddArtistSong" class="btn">
+                        <a href="/artistsongs.j2" class="btn">Cancel</a>
                     </label>
                 </fieldset>
         </div>
         <!-- Update Artist Songs-->
          <div id="update" class="formContainer">
-            <form method="POST" id="AddArtistSong">
+         {% if request.args.get('artistIdUpdate') and request.args.get('songIdUpdate') %}
+            {% set artistIdUpdate = request.args.get('artistId') %}
+            {% set songIdUpdate = request.args.get('songId') %}
+            <form id="UpdateArtistSong" action="UpdateArtistSong/{{artistIdUpdate}}/{{songIdUpdate}} method="POST">
                 <fieldset>
                     <legend><strong>Edit Artist Song</strong></legend>
                     <p>
-                        <label for>Old Artist Name</label>
-                        <select name="artistName">
-                            <option value="0">&nbsp;</option>
-                            <option value="1">Breaking Benjamin</option>
-                            <option value="2">Mago de Oz</option>
-                            <option value="3">Johnny Cash</option>
-                            <option value="4">Mumford & Sons</option>
+                        <label for="artistNameDropdown">Old Artist Name (Required)</label>
+                        <select name="artistId" required>
+                            <option value="0" disabled selected>Select Artist</option>
+                            {% for item in artistNameData %}
+                                <option value="{{item.artistId}}">{{item.artistName}}</option>
+                            {% endfor %}
                         </select>
-                        <label for>Old Song Name</label>
-                        <select name="songTitle">
-                            <option value="0">&nbsp;</option>
-                            <option value="1">I Will Not Bow</option>
-                            <option value="2">Ain't No Grave</option>
-                            <option value="3">Satania</option>
-                            <option value="4">Hopeless Wanderer</option>                        
+
+                        <label for="newArtist">New Artist Name</lable>
+                        <select name="newArtist" required>
+                            <option value="0" disabled selected>Select Artist</option>
+                            {% for item in artistNameData %}
+                                <option value="{{item.artistId}}">{{item.artistName}}</option>
+                            {% endfor %}
                         </select>
-                    </p>
-                    <p>
-                        <label for>New Artist Name</label>
-                        <select name="artistName">
-                            <option value="0">&nbsp;</option>
-                            <option value="1">Breaking Benjamin</option>
-                            <option value="2">Mago de Oz</option>
-                            <option value="3">Johnny Cash</option>
-                            <option value="4">Mumford & Sons</option>
+
+                        <label for="songTitleDropdown">Song Title (Required)</label>
+                        <select name="songId" required>
+                            <option value="0" disabled selected>Select Song</option>
+                            {% for item in songTitleData %}
+                                <option value="{{item.songId}}">{{item.title}}</option>
+                            {% endfor %}
                         </select>
-                        <label for>New Song Name</label>
-                        <select name="songTitle">
-                            <option value="0">&nbsp;</option>
-                            <option value="1">I Will Not Bow</option>
-                            <option value="2">Ain't No Grave</option>
-                            <option value="3">Satania</option>
-                            <option value="4">Hopeless Wanderer</option>                        
+                        <label for="newSong">New Song Title (Required)</label>
+                        <select name="newSong" required>
+                            <option value="0" disabled selected>Select Song</option>
+                            {% for item in songTitleData %}
+                                <option value="{{item.songId}}">{{item.title}}</option>
+                            {% endfor %}
                         </select>
                     </p>
                     <label for="submit">
                         <button type="submit" name="UpdateArtistSong">Update Artist Song</button>
+                        <a href="/artistsongs.j2" class="btn">Cancel</a>
                     </label>
                 </fieldset>
             </form>
+        {% endif %}
          </div>
+
         <!-- Delete Artist Songs-->
-         <div id="delete" class="formContainer">
-            <h2>Warning! This is an irreversible action.</h2>
-            <form method="POST" id="AddArtistSong">
-                <fieldset>
-                    <legend><strong>Delete Artist Song</strong></legend>
-                    <p>
-                        <label for>Artist Name</label>
-                        <select name="artistName" required>
-                            <option value="0">&nbsp;</option>
-                            <option value="1">Breaking Benjamin</option>
-                            <option value="2">Mago de Oz</option>
-                            <option value="3">Johnny Cash</option>
-                            <option value="4">Mumford & Sons</option>
-                        </select>
-                        <label for>Song Title</label>
-                        <select name="songTitle">
-                            <option value="0">&nbsp;</option>
-                            <option value="1">I Will Not Bow</option>
-                            <option value="2">Ain't No Grave</option>
-                            <option value="3">Satania</option>
-                            <option value="4">Hopeless Wanderer</option>                        
-                        </select>
-                    </p>
-                    <label for="submit">
-                        <button type="submit" name="DeleteArtistSong">Delete</button>
-                    </label> 
-                </fieldset>
-            </form>
-         </div>
+        <div id="delete" class="formContainer">
+            {% if request.args.get('artistId') and request.args.get('songId') %}
+                {% set artistId = request.args.get('artistId') %}
+                {% set songId = request.args.get('songId') %}
+                <h2 class="DeleteWarning">Warning! This is an irreversible action.</h2>
+                <form id="DeleteArtistSongs" action="/DeleteArtistSongs/{{ artistId }}/{{ songId }}" method="POST">
+                    <fieldset>
+                        <legend><strong>Delete Artist Song</strong></legend>
+                        <p class="DeleteIntruc">
+                            Check the box to confirm.
+                        </p>
+                        <p>
+                            <input type="checkbox" name="ConfirmDelete" required>
+                            <label for="ConfirmDelete">Yes, delete from database</label>
+                        </p><br>
+                        <p>
+                            <label for="artistId">Artist Id</label>
+                            <input type="text" name="artistId" value="{{artistId}}" disabled>
+
+                            <label for="songId">Song Id</label>
+                            <input type="text" name="songId" value="{{songId}}" disabled>
+                        </p>
+                        <p>
+                            <button type="submit" name="DeleteArtistSongs" class="btn">Delete Artist Song</button>
+                            <a href="/artistsongs.j2" class="btn">Cancel</a>
+                        </p>
+                    </fieldset>
+                </form>
+            {% endif %}
+        </div>
+
     </body>
 </html>

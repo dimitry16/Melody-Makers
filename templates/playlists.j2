@@ -17,100 +17,113 @@
             <a href="/artistsongs.j2">ArtistSongs</a>
             <a href="/artists.j2">Artists</a>
         </div>
-        <div class="data">
-            <table>
+        <div class="data" onload="displayTable()">
+            <table id="dataTable">
                 <tr>
-                    <th>playlistId</th>
-                    <th>playlistTitle</th>
-                    <th>userName</th>
-                    <th></th>
-                    <th><a href="#insert" onClick>Add</a></th>
+                   {% for key in data[0].keys() %}
+                   <th>{{ key }}</th>
+                   {% endfor %}
                 </tr>
+                {% for item in data %}
                 <tr>
-                    <td>1</td>
-                    <td>American Music</td>
-                    <td>Anish22</td>
-                    <td><a href="#update" onClick>Edit</a></td>
-                    <td><a href="#delete" onClick>Delete</a></td>
+                    {% for key in item.keys() %}
+                    <td> {{item[key]}} </td>
+                    {% endfor %}
+
+                    <td><a href="{{ url_for('playlists', playlistIdUpdate=item.playlistId) }} #update">Edit</a></td>
+                    <td><a href="{{ url_for('playlists', playlistId=item.playlistId) }} #delete">Delete</a></td>
                 </tr>
-                <tr>
-                    <td>2</td>
-                    <td>European Music</td>
-                    <td>yasserD</td>
-                    <td><a href="#update" onClick>Edit</a></td>
-                    <td><a href="#delete" onClick>Delete</a></td>
-                </tr>
-                <tr>
-                    <td>3</td>
-                    <td>All Music</td>
-                    <td>QJones</td>
-                    <td><a href="#update" onClick>Edit</a></td>
-                    <td><a href="#delete" onClick>Delete</a></td>
-                </tr>
+                {% endfor %}
             </table>
         </div>
         <!-- Adding Playlists -->
         <div id="insert" class="formContainer">
-            <form id="AddPlaylists" method="POST">
+            <form id="AddPlaylists" action="/playlists.j2" method="POST">
                 <fieldset>
                     <legend><strong>Create Playlist</strong></legend>
                     <p>
                         <label for="playlistTitle">Playlist Title (Required)</label>
-                        <input type="text" placeholder="Hip-Hop" required>
-                        <label for="username">Your Username</label>
-                        <select name="userName" required>
-                            <option value="0">&nbsp;</option>
-                            <option value="1">yasserD</option>
-                            <option value="2">Anish22</option>
-                            <option value="3">QJones</option>
+                        <input type="text" cass="form-control" id="playlistTitle" name="playlistTitle" placeholder="Hip-Hop" required>
+                        <label for="usernameDropdown">Select Username</label>
+                        <select name="userId" required>
+                            <option value="0" disabled selected>Select Username</option>
+                            {% for item in userUsernameData %}
+                                <option value="{{item.userId}}">{{item.username}}</option>
+                            {% endfor %}
                         </select>
                     </p>
                     <label for="submit">
-                        <button type="submit" name="AddPlaylist">Create Playlist</button>
-                        <button type="submit" name="CancelAddPlaylist">Cancel</button>
+                        <input type="submit" value="Create Playlist" name="AddPlaylists" class="btn">
+                        <a href="/playlists.j2" class="btn">Cancel</a>
                     </label>
                 </fieldset>
             </form>
         </div>
+        
         <!-- Update Playlists-->
          <div id="update" class="formContainer">
-            <form id="UpdatePlaylists" method="POST">
-                <fieldset>
-                    <legend><strong>Update Playlist</strong></legend>
-                    <p>
-                        <label for="playlistId">Playlist Id (Required)</label>
-                        <input type="text" placeholder="1,2,3,..." required>
-                        <label for="playlistTitle">Playlist Title</label>
-                        <input type="text">
-                        <label for>Your Username</label>
-                        <select name="username">
-                            <option value="0">NULL</option>
-                            <option value="1">yasserD</option>
-                            <option value="2">Anish22</option>
-                            <option value="3">QJones</option>
-                        </select>
-                    </p>
-                    <label for="submit">
-                        <button type="submit" name="UpdatePlaylist">Update Playlist</button>
-                    </label>
-                </fieldset>
-            </form>
+            <!-- Checks if value exits and assigns it -->
+            {% if request.args.get('playlistIdUpdate') %}
+                {% set playlistIdUpdate = request.args.get('playlistIdUpdate') %}
+
+                <form id="UpdatePlaylistInfo" action="UpdatePlaylistInfo/{{playlistIdUpdate}}" method="POST">
+                    <fieldset>
+                        <legend><strong>Update Playlist</strong></legend>
+                        <p>
+                            <label for="playlistId">Playlist Id (Required)</label>
+                            <input type="text" name="playlistIdUpdate" value="{{playlistIdUpdate}}" disabled>
+                            
+                            <label for="playlistTitle">Playlist Title</label>
+                            <input type="text" name="playlistTitle" placeholder="Untitled">
+
+                            <label for="usernameDropdown">Select Username</label>
+                            <select name="userId" required>
+                                <option value="0" disabled selected>Select Username</option>
+                                {% for item in userUsernameData %}
+                                    <option value="{{item.userId}}">{{item.username}}</option>
+                                {% endfor %}
+                            </select>
+
+                        </p>
+                        <label for="submit">
+                            <button type="submit" name="UpdatePlaylistInfo" class="btn">Update Playlist</button>
+                            <a href="/playlists.j2" class="btn">Cancel</a>
+                        </label>
+                    </fieldset>
+                </form>
+            {% endif %}
          </div>
+
         <!-- Delete Playlists-->
          <div id="delete" class="formContainer">
-            <h2>Warning! This is an irreversible action.</h2>
-            <form id="DeletePlaylist" method="POST">
-                <fieldset>
-                    <legend><strong>Delete Playlist Info</strong></legend>
-                    <p>
-                        <label for="playlistId">Playlist Id (Required)</label>
-                        <input type="text" placeholder="1, 2, 3, ..." required>
-                    </p>
-                    <label for="submit">
-                        <button type="submit" name="DeletePlaylistInfo">Delete Playlist</button>
-                    </label>
-                </fieldset>
-            </form>
+            <!-- Checks if playlistId value exists and assigns it to playlistId-->
+            {% if request.args.get('playlistId') %}
+                {% set playlistId = request.args.get('playlistId') %}
+
+                <h2>Warning! This is an irreversible action.</h2>
+                
+                <form id="DeletePlaylist" action="DeletePlaylistInfo/{{playlistId}}" method="POST">
+                    <fieldset>
+                        <legend><strong>Delete Playlist Info</strong></legend>
+                        <p class="DeleteIntruc">
+                            Check the box to confirm
+                        </p>
+                        <p>
+                            <input type="checkbox" name="ConfirmDelete" required>
+                            <label for="ConfirmDelete">Yes, delete from database</label>
+                        </p><br>
+
+                        <p>
+                            <label for="playlistId">Playlist Id</label>
+                            <input type="text" name="playlistId" value="{{playlistId}}" disabled>
+                        </p>
+                        <p>
+                            <button type="submit" name="DeleteNewPlaylist" class="btn">Delete</button>
+                            <a href="/playlists.j2" class="btn">Cancel</a>
+                        </p>
+                    </fieldset>
+                </form>
+            {% endif %}
          </div>
     </body>
 </html>

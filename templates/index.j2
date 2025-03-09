@@ -18,6 +18,7 @@
             <a href="/artists.j2">Artists</a>
         </div>
         <div class="info">
+            <div>
             <dl>
                 <dt>Users</dt>
                 <dd>- Display information about Melody Maker users</dd>
@@ -46,6 +47,15 @@
                 <dd>- Display songs within a specific playlist</dd>
                 <dd>- Delete a song within a playlist</dd>
             </dl>
+            </div>        
+            <div>
+            <figure>
+                <img src="{{ url_for('static', filename='schema.jpg') }}" alt="Image of Melody Makers database showing the Users, Playlists, PlaylistSongs, Songs, ArtistSongs,and Artists tables" title="&copy; 2023 Y. Hernandez, A. Ramanadham">
+                <figcaption>Melody Makers database Schema.</figcaption>
+
+            </figure>
+            </div>
         </div>
+
     </body>
 </html>

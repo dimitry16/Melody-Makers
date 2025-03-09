@@ -1,3 +1,29 @@
+:root {
+    --primaryCol: #0f000f;
+    --secondCol: #FF69B4;
+    --accentCol: #00d800;
+    --backgroundCol: #3d003d;
+    --textCol: #e6e5e5;
+
+    /* --custom-embellishment-name:; */
+}
+
+/*  ----- Viewport ----- elements inherited by all remaining elements ----- */
+body {
+    color: var(--textCol);
+    background-color: var(--backgroundCol);
+    /* Define with at least one font name and its related generic family name.*/
+
+}
+
+legend {
+    background-color: var(--primaryCol);
+    border-radius: 0.5rem;
+    border: 1px solid var(--accentCol);
+    padding: 0.5rem;
+    font-size: 115%;
+}
+
 html {
     scroll-behavior: smooth;
 }
@@ -5,7 +31,9 @@ html {
 table, th, td {
     margin:auto;
     text-align: center;
-    border: 1px solid black;
+    border-radius: 1rem;
+    border: 1px solid var(--secondCol);
+
     border-collapse: collapse;
     padding: 10px;
 }
@@ -15,15 +43,31 @@ table, th, td {
 }
 
 .nav-links{
+    margin: 1rem;
     text-align: center;
+    padding: 1rem;
+}
+
+a {
+    color: var(--accentCol);
+    padding: 0.5rem;
 }
 
 h1, h2 {
+    margin: 0;
+    padding: 2rem;
+    background-color: var(--primaryCol);
     text-align: center;
+}
+
+form {
+
 }
 
 .formContainer {
     padding: 20px;
+    display: grid;
+    place-items: center;
 }
 .DeleteIntruc, .DeleteWarning {
     color: red;
@@ -46,7 +90,13 @@ label {
 }
 
 .info {
+    margin: auto;
+    justify-content: center;
+        /* Centers horizontally */
+    align-items: center;
     padding: 20px;
+    display: flex;
+    gap: 5rem
 }
 
 .btn {
@@ -68,3 +118,7 @@ label {
         background-color: #e0e0e0;
         border: 1px solid black;
     }
+
+figcaption {
+    text-align: center;
+}

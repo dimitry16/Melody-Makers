@@ -103,7 +103,7 @@ def playlists():
 
     if request.method == "GET":
         # Query to select Playlists table
-        query = "SELECT playlistId, playlistTitle, Users.username FROM Playlists INNER JOIN Users on Playlists.userId = Users.userId;"
+        query = "SELECT playlistId, playlistTitle, Users.userId, Users.username FROM Playlists INNER JOIN Users on Playlists.userId = Users.userId;"
         cur = mysql.connection.cursor()
         cur.execute(query)
         data = cur.fetchall()
@@ -174,7 +174,7 @@ def playlistsongs():
         cur = mysql.connection.cursor()
         cur.execute(query)
         playlistSongsData = cur.fetchall()
-        print(playlistSongsData)
+
         # Query to selects playlistId, playlistTitle from Playlists table
         playlistTitleQuery = "SELECT playlistId, playlistTitle FROM Playlists;"
         cur = mysql.connection.cursor()
@@ -356,9 +356,6 @@ def UpdateArtistSongs(artistIdUpdate, songIdUpdate):
         newArtistId = request.form["newArtistId"]
         newSongId = request.form["newSongId"]
 
-        print(newArtistId)
-        print(newSongId)
-        print("THIS IS WORKING!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
         # Query to update a PlaylistSongs's information by playlistSongsId
         query = "UPDATE ArtistSongs SET artistId = %s, songId = %s WHERE artistId = %s and songId = %s;"
         cur = mysql.connection.cursor()

@@ -30,7 +30,7 @@
                     <td> {{item[key]}} </td>
                     {% endfor %}
 
-                    <td><a href="{{ url_for('playlists', playlistIdUpdate=item.playlistId) }} #update">Edit</a></td>
+                    <td><a href="{{ url_for('playlists', playlistIdUpdate=item.playlistId, playlistUserUpdate=item.userId) }} #update">Edit</a></td>
                     <td><a href="{{ url_for('playlists', playlistId=item.playlistId) }} #delete">Delete</a></td>
                 </tr>
                 {% endfor %}
@@ -64,23 +64,27 @@
          <div id="update" class="formContainer">
             <!-- Checks if value exits and assigns it -->
             {% if request.args.get('playlistIdUpdate') %}
-                {% set playlistIdUpdate = request.args.get('playlistIdUpdate') %}
+                {% set playlistIdUpdate = request.args.get('playlistIdUpdate')|int %}
+                {% set playlistUserUpdate = request.args.get('playlistUserUpdate')|int %}
 
                 <form id="UpdatePlaylistInfo" action="UpdatePlaylistInfo/{{playlistIdUpdate}}" method="POST">
                     <fieldset>
                         <legend><strong>Update Playlist</strong></legend>
                         <p>
-                            <label for="playlistId">Playlist Id (Required)</label>
+                            <label for="playlistId">Playlist Id</label>
                             <input type="text" name="playlistIdUpdate" value="{{playlistIdUpdate}}" disabled>
-                            
-                            <label for="playlistTitle">Playlist Title</label>
-                            <input type="text" name="playlistTitle" placeholder="Untitled">
+                            {% for playlists in data %}
+                                {% if playlistIdUpdate == playlists.playlistId %}
+                                <label for="playlistTitle">Playlist Title</label>
+                                <input type="text" name="playlistTitle" value="{{playlists.playlistTitle}}">
+                                {% endif %}
+                            {% endfor %}
 
                             <label for="usernameDropdown">Select Username</label>
                             <select name="userId" required>
-                                <option value="0" disabled selected>Select Username</option>
-                                {% for item in userUsernameData %}
-                                    <option value="{{item.userId}}">{{item.username}}</option>
+                            <option value="" disable selected>Select New User</option>     
+                                {% for users in userUsernameData %}
+                                    <option value="{{users.userId}}" >{{users.username}}</option>                        
                                 {% endfor %}
                             </select>
 

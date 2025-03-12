@@ -173,8 +173,8 @@ def playlistsongs():
         query = "SELECT playlistSongsId, Playlists.playlistTitle, Songs.title as songTitle FROM PlaylistSongs INNER JOIN Playlists on PlaylistSongs.playlistId = Playlists.playlistId INNER JOIN Songs on PlaylistSongs.songId = Songs.songId;"
         cur = mysql.connection.cursor()
         cur.execute(query)
-        data = cur.fetchall()
-
+        playlistSongsData = cur.fetchall()
+        print(playlistSongsData)
         # Query to selects playlistId, playlistTitle from Playlists table
         playlistTitleQuery = "SELECT playlistId, playlistTitle FROM Playlists;"
         cur = mysql.connection.cursor()
@@ -188,7 +188,7 @@ def playlistsongs():
         songsData = cur.fetchall()
 
         # Renders playlistsongs table page
-        return render_template("playlistsongs.j2", data=data, playlistTitleData=playlistTitleData, songsData=songsData)
+        return render_template("playlistsongs.j2", playlistSongsData=playlistSongsData, playlistTitleData=playlistTitleData, songsData=songsData)
 
 # route for deleting user
 @app.route("/DeletePlaylistSongs/<int:playlistSongsId>", methods=["POST"])

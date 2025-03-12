@@ -64,6 +64,17 @@ form {
 
 }
 
+form p {
+margin: 1rem;
+
+
+
+}
+
+form input {
+
+}
+
 .formContainer {
     padding: 20px;
     display: grid;

@@ -17,15 +17,15 @@
             <a href="/artistsongs.j2">ArtistSongs</a>
             <a href="/artists.j2">Artists</a>
         </div>
-        <div class="data"  >
-            <table id="dataTable">
+        <div class="playlistSongsData"  >
+            <table id="playlistSongsDataTable">
                 <tr>
-                    {% for key in data[0].keys() %}
+                    {% for key in playlistSongsData[0].keys() %}
                     <th>{{ key }}</th>
 
                     {% endfor %}
                 </tr>
-					<!-- Now, iterate through every item in data -->{% for item in data %}
+					<!-- Now, iterate through every item in data -->{% for item in playlistSongsData %}
 					    <tr>
 						    <!-- Then iterate through every key in the current item dictionary -->
                             {% for key in item.keys() %}
@@ -35,7 +35,7 @@
                             {% endfor %}
 
                             <!-- Create our edit/delete buttons -->
-						    <td><a href="{{ url_for('playlistsongs', playlistSongsIdUpdate=item.playlistSongsId) }} #update" >Edit</a></td>
+						    <td><a href="{{ url_for('playlistsongs', playlistTitleUpdate=item.playlistSongsId, playlistSongTitleUpdate=item.songId) }} #update" >Edit</a></td>
 						    <td><a href="{{ url_for('playlistsongs', playlistSongsId=item.playlistSongsId) }} #delete">Delete</a></td>
 
 					    </tr> 
@@ -79,25 +79,42 @@
         <!-- Update Playlist Song-->
          <div id="update" class="formContainer">
             <!-- Checks if the value userId exist and assignes it to userId-->
-            {% if request.args.get('playlistSongsIdUpdate') %}
-               {% set playlistSongsIdUpdate = request.args.get('playlistSongsIdUpdate') %}
+            {% if request.args.get('playlistTitleUpdate') %}
+               {% set playlistTitleUpdate = request.args.get('playlistTitleUpdate')|int %}
+               {% set playlistSongTitleUpdate = request.args.get('playlistSongTitleUpdate')|int %}
 
-            <form id="UpdatePlaylistSong" action="UpdatePlaylistSong/{{playlistSongsIdUpdate}}" method="POST">
+            <form id="UpdatePlaylistSong" action="UpdatePlaylistSong/{{playlistTitleUpdate}}" method="POST">
                 <fieldset>
                     <legend><strong>Update Playlist Song</strong></legend>
-                     <p>
-                        <label for="playlistSongsIdDropdown">playlist Songs Id</label>
-                        <input type="text" name="playlistSongsIdUpdate" value="{{playlistSongsIdUpdate}}" disabled>
-
-                        <label for="playlistTitleDropdown">Playlist Title (Required)</label>
+                    <p>
+                        <label for="playlistSongsIdField">Playlist Songs Id</label>
+                        <input type="text" name="playlistTitleUpdate" value="{{playlistTitleUpdate}}" disabled>
+                    </p>
+                    <p>
+                        {% for item in playlistSongsData %}
+                            {% if playlistTitleUpdate == item.playlistSongsId %}
+                            <label for="oldPlaylistTitle">Old Playlist Title</label>
+                            <input type="text" name="oldPlaylistId" value="{{item.playlistTitle}}" disabled>
+                            {% endif %}
+                        {% endfor %}
+   
+                        <label for="playlistTitleDropdown">New Playlist Title (Required)</label>
                         <select name="playlistId" required>
                             <option value="0" disabled selected>Select Playlist</option>
                             {% for item in playlistTitleData %}
                                 <option value="{{item.playlistId}}">{{item.playlistTitle}}</option>
                             {% endfor %}
                         </select>
+                    </p>
+                    <p>
+                        {% for item in playlistSongsData %}
+                            {% if playlistTitleUpdate == item.playlistSongsId %}
+                            <label for="oldSongTitle">Old Song Title</label>
+                            <input type="text" name="oldSongTitle" value="{{item.songTitle}}" disabled>
+                            {% endif %}
+                        {% endfor %}                 
 
-                        <label for="titleDropdown">Song Title (Required)</label>
+                        <label for="titleDropdown">New Song Title (Required)</label>
                         <select name="songId" required>
                             <option value="0" disabled selected>Select a Song</option>
                             {% for item in songsData %}

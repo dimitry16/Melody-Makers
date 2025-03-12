@@ -75,8 +75,6 @@
             <!-- Checks if the value userId exist and assignes it to userId-->
             {% if request.args.get('userIdUpdate') %}
                {% set userIdUpdate = request.args.get('userIdUpdate')|int %}
-
-
             <form id="UpdateUserInfo" action="UpdateUserInfo/{{userIdUpdate}}" method="POST">
                 <fieldset>
                     <legend><strong>Update User Info</strong></legend>

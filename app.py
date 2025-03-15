@@ -1,9 +1,9 @@
 # Group: 20
-# Members: Yasser Hernandez (hernayas), Anish Ramanadham
-# Citation for the following code below.
+# Members: Yasser Hernandez, Anish Ramanadham
+# Citation for all code below.
 # Date: 02/23/2025
-# Modeled after code provided in CS340 GitHub repo
-# Source URL: https://github.com/osu-cs340-ecampus/flask-starter-app
+# Adapted from code provided in CS340 Class
+# Source URL: https://canvas.oregonstate.edu/courses/1987790/pages/exploration-developing-in-flask?module_item_id=25023028
 
 from flask import Flask, render_template, json, redirect
 from flask_mysqldb import MySQL

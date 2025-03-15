@@ -1,3 +1,10 @@
+-- Group: 20
+-- Members: Yasser Hernandez, Anish Ramanadham
+-- Citation for all code below.
+-- Date: 02/19/2025
+-- Created as per instructions provided in CS340 Class: Activity 4 - Creating Database Intersection Tables
+-- Source URL: https://canvas.oregonstate.edu/courses/1987790/pages/activity-4-creating-database-intersection-tables?module_item_id=25022987
+
 -- phpMyAdmin SQL Dump
 -- version 5.2.1-1.el9.remi
 -- https://www.phpmyadmin.net/

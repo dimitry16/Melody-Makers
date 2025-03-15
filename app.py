@@ -2,7 +2,7 @@
 # Members: Yasser Hernandez, Anish Ramanadham
 # Citation for all code below.
 # Date: 02/23/2025
-# Adapted from code provided in CS340 Class
+# Adapted from code provided in CS340 Class: Exploration - Developing in Flask
 # Source URL: https://canvas.oregonstate.edu/courses/1987790/pages/exploration-developing-in-flask?module_item_id=25023028
 
 from flask import Flask, render_template, json, redirect

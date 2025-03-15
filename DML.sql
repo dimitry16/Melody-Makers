@@ -1,3 +1,11 @@
+-- Group: 20
+-- Members: Yasser Hernandez, Anish Ramanadham
+-- Citation for all code below.
+-- Date: 02/19/2025
+-- Created as per instructions provided in CS340 Class: Exploration - Database Application Design
+-- Source URL: https://canvas.oregonstate.edu/courses/1987790/pages/exploration-database-application-design?module_item_id=25023009
+
+
 -- All queries use : to denote variables gathered through the UI
 
 ------------ Users -----------
@@ -44,6 +52,44 @@ AND (userId = (SELECT userId FROM Users where username = :usernameDropDown) OR u
 DELETE FROM Playlists
 WHERE playlistId = :playlistIdInput
 
+-------- Songs -----------
+
+-- Read
+SELECT songId, title, duration, releaseDate 
+FROM Songs
+
+-- Create
+INSERT INTO Songs(title, duration, releaseDate)
+VALUES(:titleInput, :durationInput, :releaseDateInput)
+
+-- Update
+UPDATE Songs
+SET title = :titleInput, duration = :durationInput, releaseDate = :releaseDateInput
+WHERE songId = :songIdInput
+
+-- Delete
+DELETE FROM Songs
+WHERE songId = :songIdInput
+
+------------ Artists -----------
+
+-- Read
+SELECT artistId, artistName, artistBio
+FROM Artists
+
+-- Create
+INSERT INTO Artists(artistName, artistBio)
+VALUES (:artistNameInput, :artistBioInput)
+
+-- Update
+UPDATE Artists
+SET artistName = :artistNameInput, artistBio = :artistBioInput
+WHERE artistId = :artistIdInput
+
+-- Delete
+DELETE FROM Artists
+WHERE artistId = :artistIdInput
+
 -------- Playlist Songs -----------
 
 -- Read
@@ -77,75 +123,33 @@ AND playlistId = (SELECT playlistId FROM Playlists WHERE playlistTitle = :playli
 DELETE FROM PlaylistSongs
 WHERE playlistSongsId = :playlistSongsIdInput
 
--------- Songs -----------
-
--- Read
-SELECT songId, title, duration, releaseDate 
-FROM Songs
-
--- Create
-INSERT INTO Songs(title, duration, releaseDate)
-VALUES(:titleInput, :durationInput, :releaseDateInput)
-
--- Update
-UPDATE Songs
-SET title = :titleInput, duration = :durationInput, releaseDate = :releaseDateInput
-WHERE songId = :songIdInput
-
--- Delete
-DELETE FROM Songs
-WHERE songId = :songIdInput
-
 ---------- Artist Songs ---------
 
 -- Read
-SELECT Artists.artistName, Songs.title
+SELECT artistSongsId, Artists.artistName, Songs.title as 'Song Title'
 FROM ArtistSongs
-INNER JOIN Artists ON ArtistSongs.artistId = Artists.artistId
-INNER JOIN Songs on ArtistSongs.songId = Songs.songId
-ORDER BY ArtistSongs.artistId ASC
-
+INNER JOIN Artists on ArtistSongs.artistId = Artists.artistId
+INNER JOIN Songs on ArtistSongs.songId = Songs.songId;
 
 -- Create
 INSERT INTO ArtistSongs(artistId, songId)
 VALUES (
-    (SELECT artistId FROM Artists where artistName = :artistNameDropDown),
-    (SELECT songId FROM Songs WHERE title = :songTitleDropDown)
-)
+    (SELECT artistId FROM Artists WHERE artistName = :artistNameDropDown),
+    (SELECT songId FROM Songs where title = :songTitleDropDown)
+);
 
 -- :artistNameDropDown
-SELECT artistName FROM Artists
+SELECT artistId, artistName FROM Artists;
 
 -- :songTitleDropDown
-SELECT title FROM Songs
+SELECT songId, title FROM Songs;
 
 -- Update
 UPDATE ArtistSongs
-SET artistId = (SELECT artistId FROM Artists WHERE artistName = :artistNameDropDown),
-songId = (SELECT songId FROM Songs where title = :songTitleDropDown)
-WHERE artistId = (SELECT artistId FROM Artist WHERE artistName = :oldArtistName)
-AND songId = (SELECT songId FROM Songs WHERE title = :oldSongTitle)
+SET artistName = :artistNameDropDown, songTitle = :songTitleDropDown
+WHERE artistSongsId = :artistSongsIdInput
+AND artistId = (SELECT artistId FROM Artists WHERE artistName = :artistNameDropDown)
 
 -- Delete
 DELETE FROM ArtistSongs
-WHERE artistId = (SELECT artistId FROM Artists WHERE artistName = :artistNameDropDown)
-AND songId = (SELECT songId FROM Songs WHERE songTitle = :songTitleDropDown)
-
------------- Artists -----------
-
--- Read
-SELECT artistId, artistName, artistBio
-FROM Artists
-
--- Create
-INSERT INTO Artists(artistName, artistBio)
-VALUES (:artistNameInput, :artistBioInput)
-
--- Update
-UPDATE Artists
-SET artistName = :artistNameInput, artistBio = :artistBioInput
-WHERE artistId = :artistIdInput
-
--- Delete
-DELETE FROM Artists
-WHERE artistId = :artistIdInput
+WHERE artistSongsId = :artistSongsIdInput

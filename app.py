@@ -291,11 +291,11 @@ def artistsongs():
             return redirect("/artistsongs.j2")
 
     if request.method == "GET":
-        query = "SELECT Artists.artistName, Songs.title as songTitle, Artists.artistId, Songs.songId FROM ArtistSongs INNER JOIN Artists on ArtistSongs.artistId = Artists.artistId INNER JOIN Songs on ArtistSongs.songId = Songs.songId;"
+        query = "SELECT artistSongsId, Artists.artistName, Songs.title as songTitle FROM ArtistSongs INNER JOIN Artists on ArtistSongs.artistId = Artists.artistId INNER JOIN Songs on ArtistSongs.songId = Songs.songId;"
         cur = mysql.connection.cursor()
         cur.execute(query)
-        data = cur.fetchall()
-
+        artistSongsData = cur.fetchall()
+        print(artistSongsData)
         # getting dropdowns
         artistNameQuery = "SELECT artistId, artistName FROM Artists;"
         cur = mysql.connection.cursor()
@@ -305,61 +305,38 @@ def artistsongs():
         songTitleQuery = "SELECT songId, title FROM Songs;"
         cur = mysql.connection.cursor()
         cur.execute(songTitleQuery)
-        songTitleData = cur.fetchall()
+        songsData = cur.fetchall()
 
-        return render_template("artistsongs.j2", data=data, artistNameData=artistNameData, songTitleData=songTitleData)
-    
-@app.route("/DeleteArtistSongs/<int:artistId>/<int:songId>", methods=["POST"])
-def DeleteArtistSongs(artistId, songId):
-    query = "DELETE FROM ArtistSongs WHERE artistId = %s and songId = %s;"
+        return render_template("artistsongs.j2", artistSongsData=artistSongsData, artistNameData=artistNameData, songsData=songsData)
+
+@app.route("/DeleteArtistSongs/<int:artistSongsId>", methods=["POST"])
+def DeleteArtistSongs(artistSongsId):
+    query = "DELETE FROM ArtistSongs WHERE artistSongsId = '%s';"
     cur = mysql.connection.cursor()
-    cur.execute(query, (artistId, songId))
+    cur.execute(query, (artistSongsId, ))
     mysql.connection.commit()
     
     return redirect("/artistsongs.j2")
 
-# @app.route("/UpdateArtistSongs/<int:artistid>/<int:songId>", methods=["POST", "GET"])
-# def UpdateArtistSongs(artistId, songId):
-#     if request.method == "GET":
-#         query = "SELECT ArtistSongs.*, Artists.name, Songs.title FROM ArtistSongs INNER JOIN Artists ON ArtistSongs.artistId = Artists.artistId INNER JOIN Songs ON ArtistSongs.songId = Songs.songId Where artistId = '%s' AND songId = '%s';"
-#         cur = mysql.connection.cursor()
-#         cur.execute(query, (artistId, songId))
-#         ArtistSongUpdateData = cur.fetchall()
 
-#         artistDropQuery = "SELECT artistId, artistName from Artists"
-#         cur = mysql.connection.cursor()
-#         cur.execute(artistDropQuery)
-#         artistNameVals = cur.fetchall()
-
-#         songDropQuery = "SELECT songId, title from Songs"
-#         cur = mysql.connection.cursor()
-#         cur.execute(songDropQuery)
-#         songTitleVals = cur.fetchall()
-
-#         return render_template("/artistsongs.j2", ArtistSongUpdateData=ArtistSongUpdateData, artistNameVals=artistNameVals, songTitleVals=songTitleVals)
-    
-#     if request.method == "POST":
-#         newArtist = request.form["newArtistId"]
-#         newSong = request.form["newSongongId"]
-#         query = "UPDATE ArtistSongs SET artistId = %s, songId = %s WHERE artistId = %s and songId = %s;"
-#         cur = mysql.connection.cursor()
-#         cur.execute(query, (newArtist, newSong, artistId, songId))
-#         mysql.connection.commit()
-
-#         return redirect("/artistsongs.j2")
 
 # route for updating ArtistSongs
-@app.route("/UpdateArtistSongs/<int:artistIdUpdate>/<int:songIdUpdate>", methods=["POST", "GET"])
-def UpdateArtistSongs(artistIdUpdate, songIdUpdate):
+@app.route("/UpdateArtistSong/<int:artistSongsId>", methods=["POST", "GET"])
+def UpdateArtistSong(artistSongsId):
     if request.method == "POST":
+        # get current values for if/else
+        cur = mysql.connection.cursor()
+        cur.execute("SELECT artistId, songId FROM ArtistSongs WHERE artistSongsId = %s", (artistSongsId,))
+        current_values = cur.fetchone()
+
         # Assigns the input data from the PlaylistSongs form
-        newArtistId = request.form["newArtistId"]
-        newSongId = request.form["newSongId"]
+        artistId = request.form.get("artistId") or current_values['artistId']
+        songId = request.form.get("songId") or current_values['songId']
 
         # Query to update a PlaylistSongs's information by playlistSongsId
-        query = "UPDATE ArtistSongs SET artistId = %s, songId = %s WHERE artistId = %s and songId = %s;"
+        query = "UPDATE ArtistSongs SET artistId = %s, songId = %s WHERE artistSongsId = %s;"
         cur = mysql.connection.cursor()
-        cur.execute(query, (newArtistId, newSongId, artistIdUpdate, songIdUpdate))
+        cur.execute(query, (artistId, songId, artistSongsId))
         mysql.connection.commit()
 
         return redirect("/artistsongs.j2")

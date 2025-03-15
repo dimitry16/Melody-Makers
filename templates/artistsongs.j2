@@ -17,16 +17,16 @@
             <a href="/artistsongs.j2">ArtistSongs</a>
             <a href="/artists.j2">Artists</a>
         </div>
-        <div class="data" onload="displayTable()">
-            <table id="dataTable">
+  <div class="artistSongsData" onload="displayTable()">
+            <table id="artistSongsDataTable">
                 <tr>
-                    {% for key in data[0].keys() %}
+                    {% for key in artistSongsData[0].keys() %}
                     <th>{{ key }}</th>
 
                     {% endfor %}
                 </tr>
 					<!-- Now, iterate through every item in data -->
-                    {% for item in data %}
+                    {% for item in artistSongsData %}
 					    <tr>
 						    <!-- Then iterate through every key in the current item dictionary -->
                             {% for key in item.keys() %}
@@ -36,20 +36,21 @@
                             {% endfor %}
 
                             <!-- Create our edit/delete buttons -->
-                            <td><a href="{{ url_for('artistsongs', artistIdUpdate=item.artistId, songIdUpdate=item.songId) }} #update">Edit</a></td>
-                            <td><a href="{{ url_for('artistsongs', artistId=item.artistId, songId=item.songId) }} #delete">Delete</a></td>
+                            <td><a href="{{ url_for('artistsongs', artistTitleUpdate=item.artistSongsId, artistSongTitleUpdate=item.songId) }} #update">Edit</a></td>
+                            <td><a href="{{ url_for('artistsongs', artistSongsId=item.artistSongsId) }} #delete">Delete</a></td>
 
 					    </tr> 
                         {% endfor %} 
             </table>
         </div>
+
         <!-- Adding Artist Songs -->
         <div id="insert" class="formContainer">
-            <form id="AddArtistSong" action="/artistsongs.j2" method="POST">
+            <form id=="AddArtistSong" action="/artistsongs.j2" method="POST">
                 <fieldset>
                     <legend><strong>Add Artist Song</strong></legend>
                     <p>
-                        <label for="artistNameDropdown">Artist Name (Required)</label>
+                        <label for="artistTitleDropdown">Artist Name</label>
                         <select name="artistId" required>
                             <option value="0" disabled selected>Select Artist</option>
                             {% for item in artistNameData %}
@@ -57,77 +58,86 @@
                             {% endfor %}
                         </select>
 
-                        <label for="songTitleDropdown">Song Title (Required)</label>
+                        <label for="titleDropdown">Song Title</label>
                         <select name="songId" required>
-                            <option value="0" disabled selected>Select Song</option>
-                            {% for item in songTitleData %}
+                            <option value="0" disabled selected>Select a Song</option>
+                            {% for item in songsData %}
                                 <option value="{{item.songId}}">{{item.title}}</option>
                             {% endfor %}
                         </select>
                     </p>
-                    <label for="submit">
-                        <input type="submit" value="Save new ArtistSong" name="AddArtistSong" class="btn">
-                        <a href="/artistsongs.j2" class="btn">Cancel</a>
-                    </label>
-                </fieldset>
-        </div>
-        <!-- Update Artist Songs-->
-         <div id="update" class="formContainer">
-         {% if request.args.get('artistIdUpdate') and request.args.get('songIdUpdate') %}
-            {% set artistIdUpdate = request.args.get('artistIdUpdate')|int %}
-            {% set songIdUpdate = request.args.get('songIdUpdate')|int %}
-            <form id="UpdateArtistSongs" action="UpdateArtistSongs/{{artistIdUpdate}}/{{songIdUpdate}}" method="POST">
-                <fieldset>
-                    <legend><strong>Edit Artist Song</strong></legend>
-                    <p>
-                        {% for item in artistNameData %}
-                            {% if artistIdUpdate == item.artistId %}
-                        <label for="artistNameDropdown">Old Artist Name (Required)</label>
-                        <input type="text" name="oldArtistId" value="{{item.artistName}}" disabled>
-                            {% endif %}
-                        {% endfor %}
 
-                        <label for="newArtistId">New Artist Name</label>
-                        <select name="newArtistId" required>
-                            <option value="0" disabled selected>Select Artist</option>
-                            {% for item in artistNameData %}
-                                <option value="{{item.artistId}}">{{item.artistName}}</option>
-                            {% endfor %}
-                        </select>
-
-                        {% for item in songTitleData %}
-                            {% if songIdUpdate == item.songId %}
-                        <label for="songTitleDropdown">Old Song Title (Required)</label>
-                        <input type="text" name="oldSongId" value="{{item.title}}" disabled>
-                            {% endif %}
-                        {% endfor %}
-                    
-                        <label for="newSongId">New Song Title (Required)</label>
-                        <select name="newSongId" required>
-                            <option value="0" disabled selected>Select Song</option>
-                            {% for item in songTitleData %}
-                                <option value="{{item.songId}}">{{item.title}}</option>
-                            {% endfor %}
-                        </select>
-                    </p>
                     <label for="submit">
-                        <button type="submit" name="UpdateArtistSongs">Update Artist Song</button>
+                        <input type="submit" value="Save ArtistSong" name="AddArtistSong" class="btn">
                         <a href="/artistsongs.j2" class="btn">Cancel</a>
                     </label>
                 </fieldset>
             </form>
-        {% endif %}
-         </div>
+        </div>
 
-        <!-- Delete Artist Songs-->
-        <div id="delete" class="formContainer">
-            {% if request.args.get('artistId') and request.args.get('songId') %}
-                {% set artistId = request.args.get('artistId') %}
-                {% set songId = request.args.get('songId') %}
-                <h2 class="DeleteWarning">Warning! This is an irreversible action.</h2>
-                <form id="DeleteArtistSongs" action="/DeleteArtistSongs/{{ artistId }}/{{ songId }}" method="POST">
+        <!-- Update Artist Song -->
+        <div id="update" class="formContainer">
+            <!-- Checks if the value artistId exists and assigns it to artistId -->
+            {% if request.args.get('artistTitleUpdate') %}
+                {% set artistTitleUpdate = request.args.get('artistTitleUpdate')|int %}
+                {% set artistSongTitleUpdate = request.args.get('artistSongTitleUpdate')|int %}
+                <form id="UpdateArtistSong" action="UpdateArtistSong/{{artistTitleUpdate}}" method="POST">
                     <fieldset>
-                        <legend><strong>Delete Artist Song</strong></legend>
+                        <legend><strong>Update Artist Song</strong></legend>
+                        <p>
+                            <label for="artistSongIdField">Artist Song Id</label>
+                            <input type="type" name="artistTitleUpdate" value="{{artistTitleUpdate}}" disabled>
+                        </p>
+                        <p>
+                            {% for item in artistSongsData %}
+                                {% if artistTitleUpdate == item.artistSongsId %}
+                                <label for="oldArtistTitle">Old Artist Title</label>
+                                <input type="text" name="oldArtistId" value="{{item.artistName}}" disabled>
+                                {% endif %}
+                            {% endfor %}
+
+                            <label for="artistTitleDropdown">New Artist Name</label>
+                            <select name="artistId" required>
+                                <option value="0" disabled selected>Select Artist</option>
+                                {% for item in artistNameData %}
+                                    <option value="{{item.artistId}}">{{item.artistName}}</option>
+                                {% endfor %}
+                            </select>
+                        </p>
+                        <p>
+                            {% for item in artistSongsData %}
+                                {% if artistTitleUpdate == item.artistSongsId %}
+                                <label for="oldSongTitle">Old Song Title</label>
+                                <input type="type" name="oldSongTitle" value="{{item.songTitle}}" disabled>
+                                {% endif %}
+                            {% endfor %}
+
+                            <label for="titleDropdown">New Song TItle</label>
+                            <select name="songId" required>
+                                <option value="0" disabled selected>Select a Song</option>
+                                {% for item in songsData %}
+                                    <option value="{{item.songId}}">{{item.title}}</option>
+                                {% endfor %}
+                            </select>
+                        </p>
+                        <label for="submit">
+                            <button type="submit" name="UpdateArtistSong">Update Artist Song</button>
+                            <a href="/artistsongs.j2" class="btn">Cancel</a>
+                        </label>
+                    </fieldset>
+                </form>
+            {% endif %}
+        </div>
+
+        <!-- Delete Artist Song-->
+        <div id="delete" class="formContainer">
+            <!-- checks value of artistSongsId and assigns it to artistSongsId -->
+            {% if request.args.get('artistSongsId') %}
+                {% set artistSongsId = request.args.get('artistSongsId') %}
+                <h2 class="DeleteWarning">Warning! This is an irreversible action.</h2>
+                <form id="DeleteArtistSongs" action="DeleteArtistSongs/{{artistSongsId}}" method="POST">
+                    <fieldset>
+                        <legend><strong>Delete Artist Info</strong></legend>
                         <p class="DeleteIntruc">
                             Check the box to confirm.
                         </p>
@@ -136,11 +146,8 @@
                             <label for="ConfirmDelete">Yes, delete from database</label>
                         </p><br>
                         <p>
-                            <label for="artistId">Artist Id</label>
-                            <input type="text" name="artistId" value="{{artistId}}" disabled>
-
-                            <label for="songId">Song Id</label>
-                            <input type="text" name="songId" value="{{songId}}" disabled>
+                            <label for="artistSongsId">Artist Song Id</label>
+                            <input type="text" name="artistSongsId" value="{{artistSongsId}}" disabled>
                         </p>
                         <p>
                             <button type="submit" name="DeleteArtistSongs" class="btn">Delete Artist Song</button>

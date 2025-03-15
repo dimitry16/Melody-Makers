@@ -104,7 +104,7 @@
             {% if request.args.get('playlistId') %}
                 {% set playlistId = request.args.get('playlistId') %}
 
-                <h2>Warning! This is an irreversible action.</h2>
+                <h2 class="DeleteWarning">Warning! This is an irreversible action.</h2>
                 
                 <form id="DeletePlaylist" action="DeletePlaylistInfo/{{playlistId}}" method="POST">
                     <fieldset>

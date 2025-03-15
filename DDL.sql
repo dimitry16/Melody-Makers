@@ -5,20 +5,8 @@
 -- Created as per instructions provided in CS340 Class: Activity 4 - Creating Database Intersection Tables
 -- Source URL: https://canvas.oregonstate.edu/courses/1987790/pages/activity-4-creating-database-intersection-tables?module_item_id=25022987
 
--- phpMyAdmin SQL Dump
--- version 5.2.1-1.el9.remi
--- https://www.phpmyadmin.net/
---
--- Host: localhost
--- Generation Time: Feb 19, 2025 at 05:31 PM
--- Server version: 10.11.10-MariaDB-log
--- PHP Version: 8.4.4
-
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
 SET FOREIGN_KEY_CHECKS=0;
-SET AUTOCOMMIT=0;
+SET AUTOCOMMIT = 0;
 
 --
 -- Table structure for table `Artists`
@@ -47,6 +35,7 @@ INSERT INTO `Artists` (`artistId`, `artistName`, `artistBio`) VALUES
 --
 
 CREATE TABLE `ArtistSongs` (
+  `artistSongsId` int(11) NOT NULL,
   `artistId` int(11) NOT NULL,
   `songId` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
@@ -55,11 +44,11 @@ CREATE TABLE `ArtistSongs` (
 -- Dumping data for table `ArtistSongs`
 --
 
-INSERT INTO `ArtistSongs` (`artistId`, `songId`) VALUES
-(1, 2),
-(2, 1),
-(3, 4),
-(4, 3);
+INSERT INTO `ArtistSongs` (`artistSongsId`, `artistId`, `songId`) VALUES
+(1, 1, 2),
+(2, 2, 1),
+(3, 3, 4),
+(4, 4, 3);
 
 -- --------------------------------------------------------
 
@@ -168,24 +157,24 @@ ALTER TABLE `Artists`
 -- Indexes for table `ArtistSongs`
 --
 ALTER TABLE `ArtistSongs`
-  ADD PRIMARY KEY (`artistId`,`songId`),
-  ADD KEY `fk_Artists_has_Songs_Songs1_idx` (`songId`),
-  ADD KEY `fk_Artists_has_Songs_Artists1_idx` (`artistId`);
+  ADD PRIMARY KEY (`artistSongsId`),
+  ADD KEY `fk_ArtistSongs_Artists1` (`artistId`),
+  ADD KEY `fk_ArtistSongs_Songs1` (`songId`);
 
 --
 -- Indexes for table `Playlists`
 --
 ALTER TABLE `Playlists`
   ADD PRIMARY KEY (`playlistId`),
-  ADD KEY `fk_Playlists_Users_idx` (`userId`);
+  ADD KEY `fk_userId` (`userId`);
 
 --
 -- Indexes for table `PlaylistSongs`
 --
 ALTER TABLE `PlaylistSongs`
   ADD PRIMARY KEY (`playlistSongsId`),
-  ADD KEY `fk_Playlists_has_Songs_Songs1_idx` (`songId`),
-  ADD KEY `fk_Playlists_has_Songs_Playlists1_idx` (`playlistId`);
+  ADD KEY `fk_PlaylistSongs_Playlists1` (`playlistId`),
+  ADD KEY `fk_PlaylistsSongs_Songs1` (`songId`);
 
 --
 -- Indexes for table `Songs`
@@ -209,6 +198,12 @@ ALTER TABLE `Users`
 --
 ALTER TABLE `Artists`
   MODIFY `artistId` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT for table `ArtistSongs`
+--
+ALTER TABLE `ArtistSongs`
+  MODIFY `artistSongsId` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `Playlists`
@@ -242,26 +237,22 @@ ALTER TABLE `Users`
 -- Constraints for table `ArtistSongs`
 --
 ALTER TABLE `ArtistSongs`
-  ADD CONSTRAINT `fk_artistId` FOREIGN KEY (`artistId`) REFERENCES `Artists` (`artistId`) ON DELETE CASCADE ON UPDATE NO ACTION,
-  ADD CONSTRAINT `fk_songId` FOREIGN KEY (`songId`) REFERENCES `Songs` (`songId`) ON DELETE CASCADE ON UPDATE NO ACTION;
+  ADD CONSTRAINT `fk_ArtistSongs_Artists1` FOREIGN KEY (`artistId`) REFERENCES `Artists` (`artistId`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_ArtistSongs_Songs1` FOREIGN KEY (`songId`) REFERENCES `Songs` (`songId`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `Playlists`
 --
 ALTER TABLE `Playlists`
-  ADD CONSTRAINT `fk_userId` FOREIGN KEY (`userId`) REFERENCES `Users` (`userId`) ON DELETE SET NULL ON UPDATE SET NULL;
+  ADD CONSTRAINT `fk_userId` FOREIGN KEY (`userId`) REFERENCES `Users` (`userId`) ON DELETE SET NULL;
 
 --
 -- Constraints for table `PlaylistSongs`
 --
 ALTER TABLE `PlaylistSongs`
-  ADD CONSTRAINT `fk_PlaylistSongs_Playlists1` FOREIGN KEY (`playlistId`) REFERENCES `Playlists` (`playlistId`) ON DELETE CASCADE ON UPDATE NO ACTION,
-  ADD CONSTRAINT `fk_PlaylistsSongs_Songs1` FOREIGN KEY (`songId`) REFERENCES `Songs` (`songId`) ON DELETE CASCADE ON UPDATE NO ACTION;
-COMMIT;
+  ADD CONSTRAINT `fk_PlaylistSongs_Playlists1` FOREIGN KEY (`playlistId`) REFERENCES `Playlists` (`playlistId`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_PlaylistsSongs_Songs1` FOREIGN KEY (`songId`) REFERENCES `Songs` (`songId`) ON DELETE CASCADE;
 
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 
 SET FOREIGN_KEY_CHECKS=1;
 COMMIT;

@@ -115,10 +115,10 @@ CREATE TABLE `Songs` (
 --
 
 INSERT INTO `Songs` (`songId`, `title`, `duration`, `releaseDate`) VALUES
-(1, 'Satania', '08:13:00', '2000-05-14'),
-(2, 'I Will Not Bow', '03:36:00', '2009-09-29'),
-(3, 'Hopeless Wanderer', '05:07:00', '2013-08-04'),
-(4, "Ain\'t No Grave", '02:53:00', '2010-02-23');
+(1, 'Satania', '00:08:13', '2000-05-14'),
+(2, 'I Will Not Bow', '00:03:36', '2009-09-29'),
+(3, 'Hopeless Wanderer', '00:05:07', '2013-08-04'),
+(4, "Ain\'t No Grave", '00:02:53', '2010-02-23');
 
 -- --------------------------------------------------------
 

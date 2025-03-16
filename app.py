@@ -15,7 +15,7 @@ app = Flask(__name__)
 app.config['MYSQL_HOST'] = '127.0.0.1'
 app.config['MYSQL_USER'] = 'root'
 app.config['MYSQL_PASSWORD'] = 'Taco@AKTuesday#1'
-app.config['MYSQL_DB'] = 'Melody_Makers'
+app.config['MYSQL_DB'] = 'melody_makers'
 app.config['MYSQL_CURSORCLASS'] = "DictCursor"
 
 mysql = MySQL(app)
@@ -224,7 +224,10 @@ def songs():
         if request.form.get("NewSong"):
             # Assigns the input data from the user form
             title = request.form["title"]
-            duration = request.form["duration"]
+            hrs = request.form["hours"]
+            mins = request.form["minutes"]
+            secs = request.form["seconds"]
+            duration = f"{int(hrs):02d}:{int(mins):02d}:{int(secs):02d}"
             releaseDate = request.form["releaseDate"]
 
             # Insert data from form into the database

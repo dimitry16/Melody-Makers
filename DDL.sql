@@ -4,255 +4,120 @@
 -- Date: 02/19/2025
 -- Created as per instructions provided in CS340 Class: Activity 4 - Creating Database Intersection Tables
 -- Source URL: https://canvas.oregonstate.edu/courses/1987790/pages/activity-4-creating-database-intersection-tables?module_item_id=25022987
+-- Note: Remember to double check the 'Enable foreign key checks' is off in PHP
 
-SET FOREIGN_KEY_CHECKS=0;
+-- Disable commits and foreign key checks
+SET FOREIGN_KEY_CHECKS = 0;
 SET AUTOCOMMIT = 0;
 
---
--- Table structure for table `Artists`
---
+-- Table creation
 
-CREATE TABLE `Artists` (
-  `artistId` int(11) NOT NULL,
+-- Users Table
+CREATE OR REPLACE TABLE `Users`(
+  `userId` int NOT NULL AUTO_INCREMENT,
+  `username` varchar(255) NOT NULL,
+  `firstName` varchar(255) DEFAULT 'None',
+  `lastName` varchar(255) DEFAULT 'None',
+  `userBio` varchar(255) DEFAULT 'None',
+  PRIMARY KEY (`userId`),
+  CONSTRAINT `username_UNIQUE` UNIQUE (`username`)
+);
+
+-- Artists Table
+CREATE OR REPLACE TABLE `Artists`(
+  `artistId` int NOT NULL AUTO_INCREMENT,
   `artistName` varchar(255) NOT NULL,
-  `artistBio` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+  `artistBio` text,
+  PRIMARY KEY (`artistId`),
+  CONSTRAINT `artistName_UNIQUE` UNIQUE (`artistName`)
+);
 
---
--- Dumping data for table `Artists`
---
-
-INSERT INTO `Artists` (`artistId`, `artistName`, `artistBio`) VALUES
-(1, 'Breaking Benjamin', 'American rock band'),
-(2, 'Mago de Oz', 'Spanish folk metal band'),
-(3, 'Johnny Cash', 'American country singer'),
-(4, 'Mumford & Sons', 'British folk rock band');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `ArtistSongs`
---
-
-CREATE TABLE `ArtistSongs` (
-  `artistSongsId` int(11) NOT NULL,
-  `artistId` int(11) NOT NULL,
-  `songId` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-
---
--- Dumping data for table `ArtistSongs`
---
-
-INSERT INTO `ArtistSongs` (`artistSongsId`, `artistId`, `songId`) VALUES
-(1, 1, 2),
-(2, 2, 1),
-(3, 3, 4),
-(4, 4, 3);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `Playlists`
---
-
-CREATE TABLE `Playlists` (
-  `playlistId` int(11) NOT NULL,
+-- Playlists Table
+CREATE OR REPLACE TABLE `Playlists`(
+  `playlistId` int NOT NULL AUTO_INCREMENT,
   `playlistTitle` varchar(255) NOT NULL DEFAULT 'Untitled',
-  `userId` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+  `userId` int DEFAULT NULL,
+  PRIMARY KEY (`playlistId`),
+  CONSTRAINT `fk_userId` FOREIGN KEY (`userId`) REFERENCES `Users` (`userId`) ON DELETE SET NULL
+);
 
---
--- Dumping data for table `Playlists`
---
-
-INSERT INTO `Playlists` (`playlistId`, `playlistTitle`, `userId`) VALUES
-(1, 'American Music', 2),
-(2, 'European Music', 1),
-(3, 'All Music', 3);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `PlaylistSongs`
---
-
-CREATE TABLE `PlaylistSongs` (
-  `playlistSongsId` int(11) NOT NULL,
-  `playlistId` int(11) NOT NULL,
-  `songId` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
-
---
--- Dumping data for table `PlaylistSongs`
---
-
-INSERT INTO `PlaylistSongs` (`playlistSongsId`, `playlistId`, `songId`) VALUES
-(1, 1, 2),
-(2, 1, 4),
-(3, 2, 1),
-(4, 2, 3),
-(5, 3, 1),
-(6, 3, 2),
-(7, 3, 3),
-(8, 3, 4);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `Songs`
---
-
-CREATE TABLE `Songs` (
-  `songId` int(11) NOT NULL,
+-- Songs Table
+CREATE OR REPLACE TABLE `Songs`(
+  `songId` int NOT NULL AUTO_INCREMENT,
   `title` varchar(255) NOT NULL,
   `duration` time NOT NULL,
-  `releaseDate` date NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+  `releaseDate` date NOT NULL,
+  PRIMARY KEY (songId),
+  CONSTRAINT `title_UNIQUE` UNIQUE (`title`)
+);
 
---
--- Dumping data for table `Songs`
---
+-- PlaylistSongs Intersection table of Playlists and Songs
+CREATE OR REPLACE TABLE `PlaylistSongs`(
+  `playlistSongsId` int NOT NULL AUTO_INCREMENT,
+  `playlistId` int NOT NULL,
+  `songId` int DEFAULT NULL,
+  PRIMARY KEY (`playlistSongsId`),
+  CONSTRAINT `fk_PlaylistSongs_Playlists` FOREIGN KEY (`playlistId`) REFERENCES `Playlists`(`playlistId`) ON DELETE CASCADE,
+  CONSTRAINT `fk_PlaylistSongs_Songs` FOREIGN KEY (`songId`) REFERENCES `Songs`(`songId`) ON DELETE CASCADE
+);
 
-INSERT INTO `Songs` (`songId`, `title`, `duration`, `releaseDate`) VALUES
-(1, 'Satania', '00:08:13', '2000-05-14'),
-(2, 'I Will Not Bow', '00:03:36', '2009-09-29'),
-(3, 'Hopeless Wanderer', '00:05:07', '2013-08-04'),
-(4, "Ain\'t No Grave", '00:02:53', '2010-02-23');
+-- ArtistSongs Intersection table of Artists and Songs
+CREATE OR REPLACE TABLE  `ArtistSongs`(
+  `artistSongsId` int NOT NULL AUTO_INCREMENT,
+  `artistId` int NOT NULL,
+  `songId` int NOT NULL,
+  PRIMARY KEY (`artistSongsId`),
+  CONSTRAINT `ArtistSong_Mapping` UNIQUE (`artistId`, `songId`),
+  CONSTRAINT `fk_ArtistSongs_Artists` FOREIGN KEY (`artistId`) REFERENCES `Artists`(`artistId`) ON DELETE CASCADE,
+  CONSTRAINT `fk_ArtistSongs_Songs` FOREIGN KEY (`songId`) REFERENCES `Songs`(`songId`) ON DELETE CASCADE
+);
 
--- --------------------------------------------------------
+-- Insert Data
+INSERT INTO `Users` (`username`, `firstName`, `lastName`, `userBio`) VALUES
+("yasserD", "Yasser", "Hernandez", "Music enthusiast"),
+("Anish22", "Anish", "Ramanadham", "Music connoisseur"),
+("Qjones", "Quincy", "Jones", "Music Producer"),
+("BR", "Bob", "Ross","");
 
---
--- Table structure for table `Users`
---
+INSERT INTO `Artists`(`artistName`, `artistBio`) VALUES
+("Breaking Benjamin", "American Rock Band"),
+("Mago de Oz", "Spanish folk metal band"),
+("Johnny Cash", "American country singer"),
+("Mumford & Sons", "British folk rock band");
 
-CREATE TABLE `Users` (
-  `userId` int(11) NOT NULL,
-  `username` varchar(255) NOT NULL,
-  `firstName` varchar(255) DEFAULT NULL,
-  `lastName` varchar(255) DEFAULT NULL,
-  `userBio` varchar(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_general_ci;
+INSERT INTO `Songs`(`title`, `duration`, `releaseDate`) VALUES
+("Satania", "00:08:13", "2000-05-14"),
+("I Will Not Bow", "00:03:36", "2009-09-29"),
+("Hopeless Wanderer", "00:05:07", "2013-08-04"),
+("Ain't No Grave", "00:02:53", "2010-02-23");
 
---
--- Dumping data for table `Users`
---
+INSERT INTO `Playlists`(`playlistTitle`,`userId`) VALUES
+("American Music", "2"),
+("European Music", "1"),
+("All Music", "3"),
+("", "4"),
+("MM Default", "");
 
-INSERT INTO `Users` (`userId`, `username`, `firstName`, `lastName`, `userBio`) VALUES
-(1, 'yasserD', 'Yasser', 'Hernandez', 'Music enthusiast'),
-(2, 'Anish22', 'Anish', 'Ramanadham', 'Music connoisseur'),
-(3, 'Qjones', 'Quincy', 'Jones', 'Music Producer');
+INSERT INTO `PlaylistSongs`(`playlistId`,`songId`) VALUES
+("1","2"),
+("1","4"),
+("2","1"),
+("2","3"),
+("3","1"),
+("3","2"),
+("3","3"),
+("3","4"),
+("4","1"),
+("4","2"),
+("4","2"),
+("5","");
 
---
--- Indexes for dumped tables
---
+INSERT INTO `ArtistSongs`(`artistId`,`songId`) VALUES
+("1","2"),
+("2","1"),
+("3","4"),
+("4","3");
 
---
--- Indexes for table `Artists`
---
-ALTER TABLE `Artists`
-  ADD PRIMARY KEY (`artistId`);
-
---
--- Indexes for table `ArtistSongs`
---
-ALTER TABLE `ArtistSongs`
-  ADD PRIMARY KEY (`artistSongsId`),
-  ADD KEY `fk_ArtistSongs_Artists1` (`artistId`),
-  ADD KEY `fk_ArtistSongs_Songs1` (`songId`);
-
---
--- Indexes for table `Playlists`
---
-ALTER TABLE `Playlists`
-  ADD PRIMARY KEY (`playlistId`),
-  ADD KEY `fk_userId` (`userId`);
-
---
--- Indexes for table `PlaylistSongs`
---
-ALTER TABLE `PlaylistSongs`
-  ADD PRIMARY KEY (`playlistSongsId`),
-  ADD KEY `fk_PlaylistSongs_Playlists1` (`playlistId`),
-  ADD KEY `fk_PlaylistsSongs_Songs1` (`songId`);
-
---
--- Indexes for table `Songs`
---
-ALTER TABLE `Songs`
-  ADD PRIMARY KEY (`songId`);
-
---
--- Indexes for table `Users`
---
-ALTER TABLE `Users`
-  ADD PRIMARY KEY (`userId`),
-  ADD UNIQUE KEY `username_UNIQUE` (`username`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `Artists`
---
-ALTER TABLE `Artists`
-  MODIFY `artistId` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
---
--- AUTO_INCREMENT for table `ArtistSongs`
---
-ALTER TABLE `ArtistSongs`
-  MODIFY `artistSongsId` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
---
--- AUTO_INCREMENT for table `Playlists`
---
-ALTER TABLE `Playlists`
-  MODIFY `playlistId` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `PlaylistSongs`
---
-ALTER TABLE `PlaylistSongs`
-  MODIFY `playlistSongsId` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
-
---
--- AUTO_INCREMENT for table `Songs`
---
-ALTER TABLE `Songs`
-  MODIFY `songId` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
---
--- AUTO_INCREMENT for table `Users`
---
-ALTER TABLE `Users`
-  MODIFY `userId` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `ArtistSongs`
---
-ALTER TABLE `ArtistSongs`
-  ADD CONSTRAINT `fk_ArtistSongs_Artists1` FOREIGN KEY (`artistId`) REFERENCES `Artists` (`artistId`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_ArtistSongs_Songs1` FOREIGN KEY (`songId`) REFERENCES `Songs` (`songId`) ON DELETE CASCADE;
-
---
--- Constraints for table `Playlists`
---
-ALTER TABLE `Playlists`
-  ADD CONSTRAINT `fk_userId` FOREIGN KEY (`userId`) REFERENCES `Users` (`userId`) ON DELETE SET NULL;
-
---
--- Constraints for table `PlaylistSongs`
---
-ALTER TABLE `PlaylistSongs`
-  ADD CONSTRAINT `fk_PlaylistSongs_Playlists1` FOREIGN KEY (`playlistId`) REFERENCES `Playlists` (`playlistId`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_PlaylistsSongs_Songs1` FOREIGN KEY (`songId`) REFERENCES `Songs` (`songId`) ON DELETE CASCADE;
-
-
-SET FOREIGN_KEY_CHECKS=1;
+-- Re-enable FK checks and commits
+SET FOREIGN_KEY_CHECKS = 1;
 COMMIT;

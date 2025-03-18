@@ -38,6 +38,17 @@
         </div>
         <!-- Adding Artist -->
         <div id="insert" class="formContainer">
+            <!-- Ensuring duplicate artists do not break the page -->
+            {% with messages = get_flashed_messages(with_categories=True) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{category}}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
             <form id="AddArtist" action="/artists.j2" method="POST">
                 <fieldset>
                     <legend><strong>Add Artist</strong></legend>

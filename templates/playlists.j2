@@ -43,10 +43,10 @@
                     <legend><strong>Create Playlist</strong></legend>
                     <p>
                         <label for="playlistTitle">Playlist Title (Required)</label>
-                        <input type="text" class="form-control" id="playlistTitle" name="playlistTitle" placeholder="Hip-Hop" required>
+                        <input type="text" class="form-control" id="playlistTitle" name="playlistTitle" placeholder="Hip-Hop">
                         <label for="usernameDropdown">Select Username</label>
-                        <select name="userId" required>
-                            <option value="0" disabled selected>Select Username</option>
+                        <select name="userId">
+                            <option value="0" disabled selected></option>
                             {% for item in userUsernameData %}
                                 <option value="{{item.userId}}">{{item.username}}</option>
                             {% endfor %}
@@ -81,7 +81,7 @@
                             {% endfor %}
 
                             <label for="usernameDropdown">Select Username</label>
-                            <select name="userId" required>
+                            <select name="userId">
                             <option value="" disable selected>Select New User</option>     
                                 {% for users in userUsernameData %}
                                     <option value="{{users.userId}}" >{{users.username}}</option>                        

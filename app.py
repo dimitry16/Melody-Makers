@@ -250,15 +250,24 @@ def UpdatePlaylistSong(playlistSongsId):
 
         # Assigns the input data from the PlaylistSongs form
         playlistId = request.form.get("playlistId") or current_values['playlistId']
-        songId = request.form.get("songId") or current_values['songId']
+        songId = request.form.get("songId")
+
+        # Explicitly convert empty string to None (which maps to NULL in SQL)
+        if songId == "" or songId is None:
+            songId = None
 
         # Query to update a PlaylistSongs's information by playlistSongsId
-        query = "UPDATE PlaylistSongs SET playlistId = %s, songId = %s WHERE playlistSongsId = '%s';"
-        cur = mysql.connection.cursor()
-        cur.execute(query, (playlistId, songId, playlistSongsId))
+        query = """
+            UPDATE PlaylistSongs 
+            SET playlistId = %s, songId = CASE WHEN %s IS NULL THEN NULL ELSE %s END
+            WHERE playlistSongsId = %s;
+        """
+
+        cur.execute(query, (playlistId, songId, songId, playlistSongsId))
         mysql.connection.commit()
 
         return redirect("/playlistsongs.j2")
+
 
 # route for songs page
 @app.route("/songs.j2", methods=["POST", "GET"])

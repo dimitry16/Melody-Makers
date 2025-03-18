@@ -13,7 +13,7 @@ SET AUTOCOMMIT = 0;
 -- Table creation
 
 -- Users Table
-CREATE OR REPLACE TABLE `Users`(
+CREATE TABLE IF NOT EXISTS `Users`(
   `userId` int NOT NULL AUTO_INCREMENT,
   `username` varchar(255) NOT NULL,
   `firstName` varchar(255) DEFAULT 'None',
@@ -24,7 +24,7 @@ CREATE OR REPLACE TABLE `Users`(
 );
 
 -- Artists Table
-CREATE OR REPLACE TABLE `Artists`(
+CREATE TABLE IF NOT EXISTS `Artists`(
   `artistId` int NOT NULL AUTO_INCREMENT,
   `artistName` varchar(255) NOT NULL,
   `artistBio` text,
@@ -33,7 +33,7 @@ CREATE OR REPLACE TABLE `Artists`(
 );
 
 -- Playlists Table
-CREATE OR REPLACE TABLE `Playlists`(
+CREATE TABLE IF NOT EXISTS `Playlists`(
   `playlistId` int NOT NULL AUTO_INCREMENT,
   `playlistTitle` varchar(255) NOT NULL DEFAULT 'Untitled',
   `userId` int DEFAULT NULL,
@@ -42,7 +42,7 @@ CREATE OR REPLACE TABLE `Playlists`(
 );
 
 -- Songs Table
-CREATE OR REPLACE TABLE `Songs`(
+CREATE TABLE IF NOT EXISTS `Songs`(
   `songId` int NOT NULL AUTO_INCREMENT,
   `title` varchar(255) NOT NULL,
   `duration` time NOT NULL,
@@ -52,7 +52,7 @@ CREATE OR REPLACE TABLE `Songs`(
 );
 
 -- PlaylistSongs Intersection table of Playlists and Songs
-CREATE OR REPLACE TABLE `PlaylistSongs`(
+CREATE TABLE IF NOT EXISTS `PlaylistSongs`(
   `playlistSongsId` int NOT NULL AUTO_INCREMENT,
   `playlistId` int NOT NULL,
   `songId` int DEFAULT NULL,
@@ -62,7 +62,7 @@ CREATE OR REPLACE TABLE `PlaylistSongs`(
 );
 
 -- ArtistSongs Intersection table of Artists and Songs
-CREATE OR REPLACE TABLE  `ArtistSongs`(
+CREATE TABLE IF NOT EXISTS  `ArtistSongs`(
   `artistSongsId` int NOT NULL AUTO_INCREMENT,
   `artistId` int NOT NULL,
   `songId` int NOT NULL,
@@ -77,7 +77,7 @@ INSERT INTO `Users` (`username`, `firstName`, `lastName`, `userBio`) VALUES
 ("yasserD", "Yasser", "Hernandez", "Music enthusiast"),
 ("Anish22", "Anish", "Ramanadham", "Music connoisseur"),
 ("Qjones", "Quincy", "Jones", "Music Producer"),
-("BR", "Bob", "Ross","");
+("BR", "Bob", "Ross", DEFAULT);
 
 INSERT INTO `Artists`(`artistName`, `artistBio`) VALUES
 ("Breaking Benjamin", "American Rock Band"),
@@ -95,8 +95,8 @@ INSERT INTO `Playlists`(`playlistTitle`,`userId`) VALUES
 ("American Music", "2"),
 ("European Music", "1"),
 ("All Music", "3"),
-("", "4"),
-("MM Default", "");
+(DEFAULT, "4"),
+("MM Default", DEFAULT);
 
 INSERT INTO `PlaylistSongs`(`playlistId`,`songId`) VALUES
 ("1","2"),
@@ -110,7 +110,7 @@ INSERT INTO `PlaylistSongs`(`playlistId`,`songId`) VALUES
 ("4","1"),
 ("4","2"),
 ("4","2"),
-("5","");
+("5", DEFAULT);
 
 INSERT INTO `ArtistSongs`(`artistId`,`songId`) VALUES
 ("1","2"),

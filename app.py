@@ -65,7 +65,7 @@ def users():
 
     if request.method == "GET":
         # Query to selects all the users from Users table
-        query = "SELECT userId, username, firstName, lastName, userBio FROM Users;"
+        query = "SELECT userId, username, firstName, lastName, userBio FROM Users order by userId asc;"
         cur = mysql.connection.cursor()
         cur.execute(query)
         data = cur.fetchall()
@@ -140,7 +140,7 @@ def playlists():
 
     if request.method == "GET":
         # Query to select Playlists table using a left join so that 'None' user playslists still show up
-        query = "SELECT playlistId, playlistTitle, Users.username FROM Playlists LEFT JOIN Users on Playlists.userId = Users.userId;"
+        query = "SELECT playlistId, playlistTitle, Users.username FROM Playlists LEFT JOIN Users on Playlists.userId = Users.userId ORDER BY playlistId asc;"
         cur = mysql.connection.cursor()
         cur.execute(query)
         data = cur.fetchall()
@@ -209,7 +209,7 @@ def playlistsongs():
 
     if request.method == "GET":
         # Query to join Playlists and Songs tables to display in playlistSongs table using LEFT + INNER to ensure empty playlists still show up
-        query = "SELECT playlistSongsId, Playlists.playlistTitle, Songs.title as songTitle FROM PlaylistSongs INNER JOIN Playlists on PlaylistSongs.playlistId = Playlists.playlistId LEFT JOIN Songs on PlaylistSongs.songId = Songs.songId;"
+        query = "SELECT playlistSongsId, Playlists.playlistTitle, Songs.title as songTitle FROM PlaylistSongs INNER JOIN Playlists on PlaylistSongs.playlistId = Playlists.playlistId LEFT JOIN Songs on PlaylistSongs.songId = Songs.songId ORDER BY playlistTitle, title asc;"
         cur = mysql.connection.cursor()
         cur.execute(query)
         playlistSongsData = cur.fetchall()
@@ -296,7 +296,7 @@ def songs():
 
     if request.method == "GET":
         # Query to selects all the users from Users table
-        query = "SELECT songId, title, duration, releaseDate FROM Songs;"
+        query = "SELECT songId, title, duration, releaseDate FROM Songs ORDER BY songId asc;"
         cur = mysql.connection.cursor()
         cur.execute(query)
         data = cur.fetchall()
@@ -356,7 +356,7 @@ def artistsongs():
             return redirect("/artistsongs.j2")
 
     if request.method == "GET":
-        query = "SELECT artistSongsId, Artists.artistName, Songs.title as songTitle FROM ArtistSongs INNER JOIN Artists on ArtistSongs.artistId = Artists.artistId INNER JOIN Songs on ArtistSongs.songId = Songs.songId;"
+        query = "SELECT artistSongsId, Artists.artistName, Songs.title as songTitle FROM ArtistSongs INNER JOIN Artists on ArtistSongs.artistId = Artists.artistId INNER JOIN Songs on ArtistSongs.songId = Songs.songId order by artistName, artistSongsId asc;"
         cur = mysql.connection.cursor()
         cur.execute(query)
         artistSongsData = cur.fetchall()
@@ -431,7 +431,7 @@ def artists():
         return redirect("/artists.j2")
 
     if request.method == "GET":
-        query = "SELECT artistId, artistName, artistBio FROM Artists"
+        query = "SELECT artistId, artistName, artistBio FROM Artists ORDER BY artistId asc;"
         cur = mysql.connection.cursor()
         cur.execute(query)
         data = cur.fetchall()

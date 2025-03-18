@@ -43,10 +43,10 @@
                     <legend><strong>Create Playlist</strong></legend>
                     <p>
                         <label for="playlistTitle">Playlist Title (Required)</label>
-                        <input type="text" class="form-control" id="playlistTitle" name="playlistTitle" placeholder="Hip-Hop">
+                        <input type="text" class="form-control" id="playlistTitle" name="playlistTitle" placeholder="Hip-Hop" required>
                         <label for="usernameDropdown">Select Username</label>
-                        <select name="userId">
-                            <option value="0" disabled selected></option>
+                        <select name="userId" required>
+                            <option value="0" disabled selected>Select Username</option>
                             {% for item in userUsernameData %}
                                 <option value="{{item.userId}}">{{item.username}}</option>
                             {% endfor %}
@@ -81,7 +81,7 @@
                             {% endfor %}
 
                             <label for="usernameDropdown">Select Username</label>
-                            <select name="userId">
+                            <select name="userId" required>
                             <option value="" disable selected>Select New User</option>     
                                 {% for users in userUsernameData %}
                                     <option value="{{users.userId}}" >{{users.username}}</option>                        
@@ -104,7 +104,7 @@
             {% if request.args.get('playlistId') %}
                 {% set playlistId = request.args.get('playlistId') %}
 
-                <h2>Warning! This is an irreversible action.</h2>
+                <h2 class="DeleteWarning">Warning! This is an irreversible action.</h2>
                 
                 <form id="DeletePlaylist" action="DeletePlaylistInfo/{{playlistId}}" method="POST">
                     <fieldset>

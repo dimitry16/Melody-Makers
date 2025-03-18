@@ -17,7 +17,7 @@
             <a href="/artistsongs.j2">ArtistSongs</a>
             <a href="/artists.j2">Artists</a>
         </div>
-        <div class="artistSongsData" onload="displayTable()">
+  <div class="artistSongsData" onload="displayTable()">
             <table id="artistSongsDataTable">
                 <tr>
                     {% for key in artistSongsData[0].keys() %}
@@ -46,17 +46,6 @@
 
         <!-- Adding Artist Songs -->
         <div id="insert" class="formContainer">
-            <!-- Ensuring duplicate usernames do not break the page -->
-            {% with messages = get_flashed_messages(with_categories=True) %}
-                {% if messages %}
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{category}}">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                {% endif %}
-            {% endwith %}
-
             <form id=="AddArtistSong" action="/artistsongs.j2" method="POST">
                 <fieldset>
                     <legend><strong>Add Artist Song</strong></legend>

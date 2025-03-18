@@ -38,17 +38,6 @@
         </div>
         <!-- Adding Artist -->
         <div id="insert" class="formContainer">
-            <!-- Ensuring duplicate artists do not break the page -->
-            {% with messages = get_flashed_messages(with_categories=True) %}
-                {% if messages %}
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{category}}">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                {% endif %}
-            {% endwith %}
-
             <form id="AddArtist" action="/artists.j2" method="POST">
                 <fieldset>
                     <legend><strong>Add Artist</strong></legend>
@@ -102,13 +91,13 @@
             {% if request.args.get('artistId') %}
                 {% set artistId = request.args.get('artistId') %}
 
-                <h2>Warning! This is an irreversible action.</h2>
+                <h2 class="DeleteWarning">Warning! This is an irreversible action.</h2>
 
                 <form id="DeleteArtist" action="DeleteArtistInfo/{{artistId}}" method="POST">
                     <fieldset>
                         <legend><strong>Delete Artist Info</strong></legend>
-                        <p class="DeleteIntruc>
-                            Check the box to confirm
+                        <p class="DeleteIntruc">
+                            Check the box to confirm.
                         </p>
                         <p>
                             <input type="checkbox" name="ConfirmDelete" required>

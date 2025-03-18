@@ -115,8 +115,8 @@
                         {% endfor %}                 
 
                         <label for="titleDropdown">New Song Title (Required)</label>
-                        <select name="songId" required>
-                            <option value="0" disabled selected>Select a Song</option>
+                        <select name="songId">
+                            <option value="" selected>None</option>
                             {% for item in songsData %}
                                 <option value="{{item.songId}}">{{item.title}}</option>
                             {% endfor %}

@@ -1,11 +1,3 @@
--- Group: 20
--- Members: Yasser Hernandez, Anish Ramanadham
--- Citation for all code below.
--- Date: 02/19/2025
--- Created as per instructions provided in CS340 Class: Exploration - Database Application Design
--- Source URL: https://canvas.oregonstate.edu/courses/1987790/pages/exploration-database-application-design?module_item_id=25023009
-
-
 -- All queries use : to denote variables gathered through the UI
 
 ------------ Users -----------

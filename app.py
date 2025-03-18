@@ -5,17 +5,20 @@
 # Adapted from code provided in CS340 Class: Exploration - Developing in Flask
 # Source URL: https://canvas.oregonstate.edu/courses/1987790/pages/exploration-developing-in-flask?module_item_id=25023028
 
-from flask import Flask, render_template, json, redirect
+from flask import Flask, render_template, json, redirect, flash
 from flask_mysqldb import MySQL
 from flask import request
 import os
 
 app = Flask(__name__)
 
-app.config['MYSQL_HOST'] = '127.0.0.1'
+# Prevent duplicates via secret key
+app.secret_key = 'testingpurpose'
+
+app.config['MYSQL_HOST'] = 'localhost'
 app.config['MYSQL_USER'] = 'root'
-app.config['MYSQL_PASSWORD'] = 'Taco@AKTuesday#1'
-app.config['MYSQL_DB'] = 'melody_makers'
+app.config['MYSQL_PASSWORD'] = 'G@n3shpath@'
+app.config['MYSQL_DB'] = 'cs340_ramanada'
 app.config['MYSQL_CURSORCLASS'] = "DictCursor"
 
 mysql = MySQL(app)
@@ -38,11 +41,25 @@ def users():
             lastName = request.form["lastName"]
             userBio = request.form["userBio"]
 
-            # Insert data from form into the database
-            query = "INSERT INTO Users (username, firstName, lastName, userBio) VALUES (%s, %s,%s,%s)"          
-            cur = mysql.connection.cursor()
-            cur.execute(query, (username, firstName, lastName, userBio))
-            mysql.connection.commit()
+            # setting defaults of firstname, lastName and userBio to None:
+            if not firstName:
+                firstName = 'None'
+
+            if not lastName:
+                lastName = 'None'
+
+            if not userBio:
+                userBio = 'None'
+
+            # preventing duplicate usernames
+            try:
+                # Insert data from form into the database
+                query = "INSERT INTO Users (username, firstName, lastName, userBio) VALUES (%s, %s,%s,%s)"          
+                cur = mysql.connection.cursor()
+                cur.execute(query, (username, firstName, lastName, userBio))
+                mysql.connection.commit()
+            except mysql.connection.IntegrityError:
+                flash(f"{username} already exists! Please pick a different username")
 
             return redirect("/users.j2")
 
@@ -78,20 +95,40 @@ def UpdateUserInfo(userId):
         lastName = request.form["lastName"]
         userBio = request.form["userBio"]
 
-        # Query to update a user's information by userId
-        query = "UPDATE Users SET username = %s, firstName = %s, lastName = %s, userBio = %s WHERE userId = '%s';"
-        cur = mysql.connection.cursor()
-        cur.execute(query, (username, firstName, lastName, userBio, userId))
-        mysql.connection.commit()
+        # setting the defaults if the user does not enter a value
+        if not firstName:
+            firstName = 'None'
+
+        if not lastName:
+            lastName = 'None'
+
+        if not userBio:
+            userBio = 'None'
+
+        # Try-Except block to handle duplicates based on unique username
+        try:
+            # Query to update a user's information by userId
+            query = "UPDATE Users SET username = %s, firstName = %s, lastName = %s, userBio = %s WHERE userId = '%s';"
+            cur = mysql.connection.cursor()
+            cur.execute(query, (username, firstName, lastName, userBio, userId))
+            mysql.connection.commit()
+        except mysql.connection.IntegrityError:
+            flash(f"{username} already exists! Please pick a different username")
 
         return redirect("/users.j2")
 
+# route for playlists page
 @app.route("/playlists.j2", methods=["POST", "GET"])
 def playlists():
     if request.method == "POST":
+        # Assigns the input data from the playlist form
         if request.form.get("AddPlaylists"):
             playlistTitle = request.form["playlistTitle"]
-            userId = request.form["userId"]
+            userId = request.form.get("userId")
+
+            # setting the defaults if the user does not enter a value
+            if not playlistTitle:
+                playlistTitle = 'Untitled'
 
             # Insert
             query = "INSERT INTO Playlists (playlistTitle, userId) VALUES (%s, %s)"
@@ -102,8 +139,8 @@ def playlists():
             return redirect("/playlists.j2")
 
     if request.method == "GET":
-        # Query to select Playlists table
-        query = "SELECT playlistId, playlistTitle, Users.userId, Users.username FROM Playlists INNER JOIN Users on Playlists.userId = Users.userId;"
+        # Query to select Playlists table using a left join so that 'None' user playslists still show up
+        query = "SELECT playlistId, playlistTitle, Users.username FROM Playlists LEFT JOIN Users on Playlists.userId = Users.userId;"
         cur = mysql.connection.cursor()
         cur.execute(query)
         data = cur.fetchall()
@@ -116,6 +153,7 @@ def playlists():
 
         return render_template("playlists.j2", data=data, userUsernameData=userUsernameData)
 
+# route for deleting playlists
 @app.route("/DeletePlaylistInfo/<int:playlistId>", methods=["POST"])
 def DeletePlaylistInfo(playlistId):
     # Query to delete playlist by playlistId
@@ -126,6 +164,7 @@ def DeletePlaylistInfo(playlistId):
 
     return redirect("/playlists.j2")
 
+# route for updating playlists
 @app.route("/UpdatePlaylistInfo/<int:playlistId>", methods=["POST", "GET"])
 def UpdatePlaylistInfo(playlistId):
     if request.method == "GET":
@@ -139,7 +178,7 @@ def UpdatePlaylistInfo(playlistId):
 
     if request.method == "POST":
         # Assing inputs from playlists
-        playlistTitle = request.form["playlistTitle"]
+        playlistTitle = request.form["playlistTitle"] 
         userId = request.form["userId"]
 
         # Query
@@ -150,7 +189,7 @@ def UpdatePlaylistInfo(playlistId):
 
         return redirect("/playlists.j2")
 
-# route for playlistsongs page
+# route for PlaylistSongs page
 @app.route("/playlistsongs.j2", methods=["POST", "GET"])
 def playlistsongs():
     if request.method == "POST":
@@ -169,8 +208,8 @@ def playlistsongs():
             return redirect("/playlistsongs.j2")
 
     if request.method == "GET":
-        # Query to join Playlists and Songs tables to display in playlistSongs table
-        query = "SELECT playlistSongsId, Playlists.playlistTitle, Songs.title as songTitle FROM PlaylistSongs INNER JOIN Playlists on PlaylistSongs.playlistId = Playlists.playlistId INNER JOIN Songs on PlaylistSongs.songId = Songs.songId;"
+        # Query to join Playlists and Songs tables to display in playlistSongs table using LEFT + INNER to ensure empty playlists still show up
+        query = "SELECT playlistSongsId, Playlists.playlistTitle, Songs.title as songTitle FROM PlaylistSongs INNER JOIN Playlists on PlaylistSongs.playlistId = Playlists.playlistId LEFT JOIN Songs on PlaylistSongs.songId = Songs.songId;"
         cur = mysql.connection.cursor()
         cur.execute(query)
         playlistSongsData = cur.fetchall()
@@ -190,7 +229,7 @@ def playlistsongs():
         # Renders playlistsongs table page
         return render_template("playlistsongs.j2", playlistSongsData=playlistSongsData, playlistTitleData=playlistTitleData, songsData=songsData)
 
-# route for deleting user
+# route for deleting PlaylistSongs
 @app.route("/DeletePlaylistSongs/<int:playlistSongsId>", methods=["POST"])
 def DeletePlaylistSongs(playlistSongsId):
     # Query to delete user by userId
@@ -201,22 +240,36 @@ def DeletePlaylistSongs(playlistSongsId):
 
     return redirect("/playlistsongs.j2")
 
-# route for updating PlaylistSong
+# route for updating PlaylistSongs
 @app.route("/UpdatePlaylistSong/<int:playlistSongsId>", methods=["POST", "GET"])
 def UpdatePlaylistSong(playlistSongsId):
     if request.method == "POST":
+        cur = mysql.connection.cursor()
+        cur.execute("SELECT playlistId, songId FROM PlaylistSongs WHERE playlistSongsId = %s", (playlistSongsId,))
+        current_values = cur.fetchone()
+
         # Assigns the input data from the PlaylistSongs form
-        playlistId = request.form["playlistId"]
-        songId = request.form["songId"]
+        playlistId = request.form.get("playlistId") or current_values['playlistId']
+        songId = request.form.get("songId")
+
+        # Explicitly convert empty string to None (which maps to NULL in SQL)
+        if songId == "" or songId is None:
+            songId = None
 
         # Query to update a PlaylistSongs's information by playlistSongsId
-        query = "UPDATE PlaylistSongs SET playlistId = %s, songId = %s WHERE playlistSongsId = '%s';"
-        cur = mysql.connection.cursor()
-        cur.execute(query, (playlistId, songId, playlistSongsId))
+        query = """
+            UPDATE PlaylistSongs 
+            SET playlistId = %s, songId = CASE WHEN %s IS NULL THEN NULL ELSE %s END
+            WHERE playlistSongsId = %s;
+        """
+
+        cur.execute(query, (playlistId, songId, songId, playlistSongsId))
         mysql.connection.commit()
 
         return redirect("/playlistsongs.j2")
 
+
+# route for songs page
 @app.route("/songs.j2", methods=["POST", "GET"])
 def songs():
     if request.method == "POST":
@@ -230,11 +283,14 @@ def songs():
             duration = f"{int(hrs):02d}:{int(mins):02d}:{int(secs):02d}"
             releaseDate = request.form["releaseDate"]
 
-            # Insert data from form into the database
-            query = "INSERT INTO Songs(title, duration, releaseDate) VALUES(%s, %s, %s)"
-            cur = mysql.connection.cursor()
-            cur.execute(query, (title, duration, releaseDate))
-            mysql.connection.commit()
+            try:
+                # Insert data from form into the database
+                query = "INSERT INTO Songs(title, duration, releaseDate) VALUES(%s, %s, %s)"
+                cur = mysql.connection.cursor()
+                cur.execute(query, (title, duration, releaseDate))
+                mysql.connection.commit()
+            except mysql.connection.IntegrityError:
+                flash(f"{title} already exists! Please only enter records for New Songs")
 
             return redirect("/songs.j2")
 
@@ -248,23 +304,6 @@ def songs():
         # Renders songs table page
         return render_template("songs.j2", data=data)
 
-# route for updating Songs
-@app.route("/UpdateSongs/<int:songId>", methods=["POST", "GET"])
-def UpdateSongs(songId):
-    if request.method == "POST":
-        # Assigns the input data from the Songs form
-        title = request.form["title"]
-        duration = request.form["duration"]
-        releaseDate = request.form["releaseDate"]
-
-        # Query to update a Songs's information by songId
-        query = "UPDATE Songs SET title = %s, duration = %s, releaseDate = %s WHERE songId = %s"
-        cur = mysql.connection.cursor()
-        cur.execute(query, (title, duration, releaseDate, songId))
-        mysql.connection.commit()
-
-        return redirect("/songs.j2")
-
 # route for deleting a Song
 @app.route("/DeleteSongInfo/<int:songId>", methods=["POST"])
 def DeleteSongInfo(songId):
@@ -276,7 +315,27 @@ def DeleteSongInfo(songId):
 
     return redirect("/songs.j2")
 
+# route for updating Songs
+@app.route("/UpdateSongs/<int:songId>", methods=["POST", "GET"])
+def UpdateSongs(songId):
+    if request.method == "POST":
+        # Assigns the input data from the Songs form
+        title = request.form["title"]
+        duration = request.form["duration"]
+        releaseDate = request.form["releaseDate"]
 
+        try:
+            # Query to update a Songs's information by songId
+            query = "UPDATE Songs SET title = %s, duration = %s, releaseDate = %s WHERE songId = %s"
+            cur = mysql.connection.cursor()
+            cur.execute(query, (title, duration, releaseDate, songId))
+            mysql.connection.commit()
+        except mysql.connection.IntegrityError:
+            flash(f"{title} already exists! Please only enter records for New Songs")
+
+        return redirect("/songs.j2")
+
+# route for ArtistSongs page
 @app.route("/artistsongs.j2", methods=["POST", "GET"])
 def artistsongs():
     if request.method == "POST":
@@ -285,11 +344,14 @@ def artistsongs():
             artistId = request.form["artistId"]
             songId = request.form["songId"]
 
-            # insert based on these
-            query = "INSERT INTO ArtistSongs (artistId, songId) VALUES (%s,%s);"
-            cur = mysql.connection.cursor()
-            cur.execute(query, (artistId, songId))
-            mysql.connection.commit()
+            try:        
+                # insert based on these
+                query = "INSERT INTO ArtistSongs (artistId, songId) VALUES (%s,%s);"
+                cur = mysql.connection.cursor()
+                cur.execute(query, (artistId, songId))
+                mysql.connection.commit()
+            except mysql.connection.IntegrityError:
+                flash("This Artist Song connection already exists!")
 
             return redirect("/artistsongs.j2")
 
@@ -312,16 +374,15 @@ def artistsongs():
 
         return render_template("artistsongs.j2", artistSongsData=artistSongsData, artistNameData=artistNameData, songsData=songsData)
 
+# route for deleting ArtistSongs
 @app.route("/DeleteArtistSongs/<int:artistSongsId>", methods=["POST"])
 def DeleteArtistSongs(artistSongsId):
     query = "DELETE FROM ArtistSongs WHERE artistSongsId = '%s';"
     cur = mysql.connection.cursor()
     cur.execute(query, (artistSongsId, ))
     mysql.connection.commit()
-    
+
     return redirect("/artistsongs.j2")
-
-
 
 # route for updating ArtistSongs
 @app.route("/UpdateArtistSong/<int:artistSongsId>", methods=["POST", "GET"])
@@ -336,14 +397,18 @@ def UpdateArtistSong(artistSongsId):
         artistId = request.form.get("artistId") or current_values['artistId']
         songId = request.form.get("songId") or current_values['songId']
 
-        # Query to update a PlaylistSongs's information by playlistSongsId
-        query = "UPDATE ArtistSongs SET artistId = %s, songId = %s WHERE artistSongsId = %s;"
-        cur = mysql.connection.cursor()
-        cur.execute(query, (artistId, songId, artistSongsId))
-        mysql.connection.commit()
+        try:
+            # Query to update a PlaylistSongs's information by playlistSongsId
+            query = "UPDATE ArtistSongs SET artistId = %s, songId = %s WHERE artistSongsId = %s;"
+            cur = mysql.connection.cursor()
+            cur.execute(query, (artistId, songId, artistSongsId))
+            mysql.connection.commit()
+        except mysql.connection.IntegrityError:
+            flash("This Artist Song connection already exists!")
 
         return redirect("/artistsongs.j2")
 
+# route for Artists page
 @app.route("/artists.j2", methods=["POST", "GET"])
 def artists():
     if request.method == "POST":
@@ -351,14 +416,20 @@ def artists():
         artistName = request.form["artistName"]
         artistBio = request.form["artistBio"]
 
-        # insert
-        query = "INSERT INTO Artists (artistName, artistBio) VALUES (%s, %s);"
-        cur = mysql.connection.cursor()
-        cur.execute(query, (artistName, artistBio))
-        mysql.connection.commit()
+        if not artistBio:
+            artistBio = 'None'
+
+        try:
+            # insert
+            query = "INSERT INTO Artists (artistName, artistBio) VALUES (%s, %s);"
+            cur = mysql.connection.cursor()
+            cur.execute(query, (artistName, artistBio))
+            mysql.connection.commit()
+        except mysql.connection.IntegrityError:
+            flash(f"{artistName} already exists! Please only enter records for New Artists")
 
         return redirect("/artists.j2")
-    
+
     if request.method == "GET":
         query = "SELECT artistId, artistName, artistBio FROM Artists"
         cur = mysql.connection.cursor()
@@ -367,7 +438,8 @@ def artists():
 
         # Renders artists table page
         return render_template("artists.j2", data=data)
-    
+
+# route for deleting Artists
 @app.route("/DeleteArtistInfo/<int:artistId>", methods=["POST"])
 def DeleteArtistInfo(artistId):
     # Query to delete artist by id
@@ -378,6 +450,7 @@ def DeleteArtistInfo(artistId):
 
     return redirect("/artists.j2")
 
+# route for updating Artists
 @app.route("/UpdateArtistInfo/<int:artistId>", methods=["POST", "GET"])
 def UpdateArtistInfo(artistId):
     if request.method == "GET":
@@ -388,22 +461,26 @@ def UpdateArtistInfo(artistId):
         artistUpdate = cur.fetchall()
 
         return render_template("/artists.j2", artistUpdate=artistUpdate)
-    
+
     if request.method == "POST":
         # Assings inupt data
         artistName = request.form["artistName"]
         artistBio = request.form["artistBio"]
 
-        # update artist info by artistId
-        query = "UPDATE Artists SET artistName = %s, artistBio = %s WHERE artistID = '%s';"
-        cur = mysql.connection.cursor()
-        cur.execute(query, (artistName, artistBio, artistId))
-        mysql.connection.commit()
+        if not artistBio:
+            artistBio = 'None'
+
+        try:
+            # update artist info by artistId
+            query = "UPDATE Artists SET artistName = %s, artistBio = %s WHERE artistID = '%s';"
+            cur = mysql.connection.cursor()
+            cur.execute(query, (artistName, artistBio, artistId))
+            mysql.connection.commit()
+        except mysql.connection.IntegrityError:
+            flash(f"{artistName} already exists! Please only enter records for New Artists")
 
         return redirect("/artists.j2")
 
-# Listener
 if __name__ == "__main__":
-
-    #Start the app on port 56983, it will be different once hosted
-    app.run(port=56988, debug=True)
+    #Start app on port 56983, will be different once hosted
+    app.run(port=56989, debug=True)

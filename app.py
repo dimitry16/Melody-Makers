@@ -15,10 +15,10 @@ app = Flask(__name__)
 # Prevent duplicates via secret key
 app.secret_key = 'testingpurpose'
 
-app.config['MYSQL_HOST'] = 'localhost'
-app.config['MYSQL_USER'] = 'root'
-app.config['MYSQL_PASSWORD'] = 'G@n3shpath@'
-app.config['MYSQL_DB'] = 'cs340_ramanada'
+app.config['MYSQL_HOST'] = ''
+app.config['MYSQL_USER'] = ''
+app.config['MYSQL_PASSWORD'] = ''
+app.config['MYSQL_DB'] = ''
 app.config['MYSQL_CURSORCLASS'] = "DictCursor"
 
 mysql = MySQL(app)
